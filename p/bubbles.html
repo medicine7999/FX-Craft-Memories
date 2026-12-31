@@ -880,8 +880,8 @@ density = 30                        where 落在本帧随机的小球内     # �
 vel = vel + dt · gravity
 vel = project(vel, 网格密度)         # 变密度投影：同样的压力梯度，轻的地方被加速得多，于是上浮
 particles = g2p(vel, particles)</code></pre>
-<p>（这段流水线是按原页做法整理的；变密度投影那一行的解释是补写的：投影里速度的修正是 −Δt·∇p / ρ，ρ 小的气团得到更大的向上修正。）（补写）</p>
-<p>原页的说法是：这和上重下轻的界面失稳（Rayleigh–Taylor 不稳定性）是一回事。压力投影本身见 <a href="https://medicine7999.github.io/Discrete-Atlas/gas/project.html">压力投影</a>，density 怎么从粒子撒到网格上见 <a href="https://medicine7999.github.io/Discrete-Atlas/gas/p2g.html">粒子与网格之间搬速度</a>。</p>
+<p>变密度投影中速度的修正是 −Δt·∇p / ρ，ρ 小的气团得到更大的向上修正。</p>
+<p>这与上重下轻的界面失稳（Rayleigh–Taylor 不稳定性）是一回事。压力投影本身见 <a href="https://medicine7999.github.io/Discrete-Atlas/gas/project.html">压力投影</a>，density 怎么从粒子撒到网格上见 <a href="https://medicine7999.github.io/Discrete-Atlas/gas/p2g.html">粒子与网格之间搬速度</a>。</p>
 <figure class="f-bubbles box"><span class="tag">图 · 轻粒子自己翻上来</span>
 <div class="f-bubbles-lab"></div>
 <figcaption>橙色的是一团被设成较轻的水粒子。重力对所有粒子一样，没有额外的浮力；区别只在投影：每个面上的系数是 1/ρ，速度修正是 −Δt·∇p/ρ，同样的压力差推轻的那团推得更快，于是它自己翻上来。把“轻粒子密度”调回 1，它就跟周围的水一样不动；按“变密度”关掉 1/ρ，效果也消失。</figcaption>
@@ -968,8 +968,6 @@ if (@Frame &lt; 10 &amp;&amp; distance(@P, chv(&quot;center&quot;)) &lt; chf(&qu
 </table></div>
 <h2 id="局限">局限</h2>
 <p>没开表面张力，所以出来的是翻腾的气团，不是一颗颗圆气泡（表面张力怎么进投影见 <a href="https://medicine7999.github.io/Discrete-Atlas/gas/tension.html">表面张力</a>）。破泡只是改密度，水面没有鼓包和溅射。拍屏里水的前半边是切掉的，正式渲染要用完整的水。</p>
-<blockquote class="src"><p>原笔记（1 篇）：变密度 FLIP 气泡：把一部分水粒子变轻，让压力解算自己翻滚</p>
-</blockquote>
 
 </article>
 <nav class="pn"><a href="vorticity-rbd-spin.html"><span>← 24</span>FLIP 涡度驱动刚体旋转</a><a class="n" href="foam-overlay.html"><span>26 →</span>海面泡沫：叠加贴图、模拟与程序三法</a></nav>

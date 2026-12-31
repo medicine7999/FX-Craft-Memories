@@ -220,12 +220,12 @@ surf_dist =  0      →  Cd = clamp_v      （正好在液面的位置）
 </ol>
 <p>把它嵌进 <code>FLIP Solver</code> 的 <b>Post-Solve / <code>Velocity Update</code></b> 节点流里，就能在模拟的每个子步持续执行，从而对粒子动力学产生实时影响。</p>
 <figure>
-<img src="img/waterfall-g2p-1.webp" alt="笔记原图" loading="lazy">
+<img src="img/waterfall-g2p-1.webp" alt="配图" loading="lazy">
 </figure>
 <p>与之前的不同，这步的G2P是density场的值，density值高则速度高，之前的是计算距离表面的</p>
 <p>这个属性和droplet有啥区别呢</p>
 <figure>
-<img src="img/waterfall-g2p-2.webp" alt="笔记原图" loading="lazy">
+<img src="img/waterfall-g2p-2.webp" alt="配图" loading="lazy">
 </figure>
 
 </article>

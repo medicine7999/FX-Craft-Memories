@@ -123,7 +123,7 @@ figcaption{color:var(--mute)}
 <article>
 
 
-<p>这一节是我自己的实测和观察，几乎原话（和火盆工程 pcgfire.hip 最相关）。</p>
+<p>以下为火盆工程（pcgfire.hip）中的实测与观察。</p>
 <p>无论如何我把场之间的计算关系，噪声处理发射源的意义，其实就是捏造一个稀疏的发射源，但是不要 animation 开的太大，那样会造成发射源一直乱发射，乱糟糟一团。</p>
 <p>真正的做法就是缓慢的随着时间产生真实燃料一样的蔓延和衰弱，注意这种移速很慢。</p>
 <p>而大的噪声制造空洞的部分，小的噪声去缓慢制造边缘发射的细节。</p>
@@ -133,11 +133,11 @@ figcaption{color:var(--mute)}
 <p>接下来是几个微解算器的 DOP 环节了。</p>
 <p>观察真实的 pyro 燃烧：</p>
 
-<figure><img src="img/pyro-emitter-1.webp" alt="笔记原图" loading="lazy"></figure>
+<figure><img src="img/pyro-emitter-1.webp" alt="配图" loading="lazy"></figure>
 
 
 
-<figure><img src="img/pyro-emitter-2.webp" alt="笔记原图" loading="lazy"></figure>
+<figure><img src="img/pyro-emitter-2.webp" alt="配图" loading="lazy"></figure>
 
 
 <p>所以说归根到底还要去观察现实中火焰的形态。如果不观察具体的火焰它是怎么燃烧的……比如它因为一些化学物质产生更多烟雾，不完全燃烧产生的烟雾更多一点儿。那 gasburn 这个燃烧节点它转化出来的烟雾要调的更多一点儿。</p>

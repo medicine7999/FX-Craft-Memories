@@ -295,7 +295,7 @@ void reduce;   // 不自动播放；打开时已预跑 60 步
 </tr>
 <tr class="odd">
 <td><code>HeightField Erode</code></td>
-<td>参数与 SOP 3.0 版几乎逐条对应（待查，原页没有出处）</td>
+<td>参数与 SOP 3.0 版几乎逐条对应（待查）</td>
 </tr>
 <tr class="even">
 <td><code>HeightField Slump</code></td>
@@ -347,7 +347,7 @@ void reduce;   // 不自动播放；打开时已预跑 60 步
 </tr>
 <tr class="even">
 <td><code>Terrain Cobblestone</code> / <code>Sandy Rocks</code> (recipes)</td>
-<td>COP 独占，官方明说 SOP 无对应物（待查，原页没有出处）</td>
+<td>COP 独占，官方明说 SOP 无对应物（待查）</td>
 </tr>
 </tbody>
 </table></div>
@@ -399,11 +399,7 @@ void reduce;   // 不自动播放；打开时已预跑 60 步
 </tbody>
 </table></div>
 <h2 id="编译只是一次性开销">编译只是一次性开销</h2>
-<p>原页的两个问答：</p>
-<blockquote>
-<p>cop的terrian如果用CPU编译的化，速度会不会比SOP层级的terrian节点要慢？不会</p>
-<p>可是opencl不是要编译吗？要编译，但这只是一次性开销，不影响每次 cook 的速度。</p>
-</blockquote>
+<p>COP 地形节点在 CPU 上运行不会比 SOP 层的地形节点慢。OpenCL kernel 需要编译，但这是一次性开销，不影响每次 cook 的速度。</p>
 <p>某个 kernel 第一次在某个设备上用到时，驱动或运行时会把 <code>OpenCL C</code> 现场编译成该设备的机器码，CPU 和 GPU 都一样；CPU 上通常由 LLVM 那类后端把它编成多线程加 SIMD 的代码。之后不会重复编译：同一个 session 里编译结果会被缓存，后面拖参数、换帧都直接调用编好的版本；GPU 驱动通常还会把编译结果缓存到磁盘，下次打开会更快。会触发重新编译的情况是 kernel 代码改了，或者某个参数被做成了编译期常量（#define 或 option 开关），切换它时会生成一个新版本，第一次切换会稍微顿一下；普通的数值参数不会触发。</p>
 <p>SOP 那边其实也一样：VEX 也要编译（wrangle 改代码时那一下停顿就是在编译，见<a href="https://medicine7999.github.io/Discrete-Atlas/cl/compile.html">编译栈</a>），<code>HeightField Erode</code> 也是 OpenCL，同样要编译。底层基本是同一套东西：Copernicus 的节点几乎全是 OpenCL kernel，在 CPU 上跑时用的是 CPU 的 OpenCL 运行时，会多线程加 SIMD；SOP 那边最重的 <code>HeightField Erode</code> 本身也是 OpenCL，切到 CPU 设备后跑的是类似的代码。所以侵蚀这类迭代计算，两边在 CPU 上差不多。</p>
 <p>COP 的额外开销更小。它的数据就是 2D 图层，节点之间传递很轻；SOP heightfield 是 volume 原语，每个节点都要走 SOP 的 cook、拷贝几何体和 mask / layer 管理。所以噪声、mask、remap 这类简单链条，COP 在 CPU 上甚至可能更快。</p>
@@ -436,7 +432,7 @@ void reduce;   // 不自动播放；打开时已预跑 60 步
 .f-cl-cop-terrain2 .rf{font:600 11px ui-monospace,Menlo,Consolas,monospace;fill:var(--acc)}
 .f-cl-cop-terrain2 .rs{font:11px ui-monospace,Menlo,Consolas,monospace;fill:var(--mute)}
 </style>
-<svg viewBox="0 0 540 350" role="img" aria-label="原页实测耗时的横向条形图，对数轴；每行两根条，按按钮切换比较哪两列：同一节点 CPU 对 GPU、同一设备 SOP 对 COP、编译开销无缓存对有缓存；点一行看这一行四个数">
+<svg viewBox="0 0 540 350" role="img" aria-label="实测耗时的横向条形图，对数轴；每行两根条，按按钮切换比较哪两列：同一节点 CPU 对 GPU、同一设备 SOP 对 COP、编译开销无缓存对有缓存；点一行看这一行四个数">
 <g class="f-cl-cop-terrain2-dy"></g>
 </svg>
 <div class="ctl">
@@ -447,7 +443,7 @@ void reduce;   // 不自动播放；打开时已预跑 60 步
 <button type="button" data-m="4">编译：无缓存对有缓存</button>
 </div>
 <p class="ro" id="f-cl-cop-terrain2-ro"></p>
-<figcaption>数据全部照原页的两张表（2048² 高度场，侵蚀类 20 步）。横轴是对数轴，紫色虚线是 1 ms。每行灰条是前一列、紫条是后一列，右边是"灰 ÷ 紫"的倍数，紫色字表示后一列更快。前两个按钮是最可靠的"同一节点 CPU 对 GPU"，最后一个是"无缓存对有缓存"；SOP 对 COP 的两个按钮里带 * 的行两边算法不等价，只看量级。点一行看它的四个数。</figcaption>
+<figcaption>数据来自两张实测表（2048² 高度场，侵蚀类 20 步）。横轴是对数轴，紫色虚线是 1 ms。每行灰条是前一列、紫条是后一列，右边是"灰 ÷ 紫"的倍数，紫色字表示后一列更快。前两个按钮是最可靠的"同一节点 CPU 对 GPU"，最后一个是"无缓存对有缓存"；SOP 对 COP 的两个按钮里带 * 的行两边算法不等价，只看量级。点一行看它的四个数。</figcaption>
 <script>
 {
 /*CORE*/
@@ -671,8 +667,6 @@ draw();
 <p>COP 真正的优势在 GPU 上的轻量节点。它们都在 1 ms 以下，所以拖参数是实时的（表里 COP·GPU 的裁切 0.7、模糊 0.9、重采样 0.6、重映射 0.1；噪声 3、梯田 5 也只是几毫秒）。重计算的节点（侵蚀、AO、坡度遮罩）在 GPU 上和 SOP 差不多，侵蚀反而是 SOP 略快。</p>
 <p>“预编译”的作用：只有第一次使用时要付几秒的编译代价，之后磁盘缓存能消掉约 90%。缓存在三个地方：%TEMP%\<code>houdini_temp</code> 下的 <code>OCL_CodeCache</code> 和 <code>VEX_CodeCache</code>，以及 NVIDIA 的 ComputeCache。升级 Houdini 或显卡驱动、或者用清理工具清了 Temp 目录之后，会重新编译一次。</p>
 <p>注意两点。坍塌、AO、扭曲、凹度和曲率这几组，SOP 和 COP 的参数或算法并不等价，横向比较只能看量级；最可靠的是”同一个节点 CPU 对 GPU”和”无缓存对有缓存”这两类对比，前面的耗时柱状图默认就停在”同一个节点 CPU 对 GPU”，也能切到”无缓存对有缓存”。SOP 的 xform 只改变换信息，不重采样，所以几乎是 0 ms。</p>
-<blockquote class="src"><p>原笔记（1 篇）：COP terrian性能实测</p>
-</blockquote>
 
 </article>
 <nav class="pn"><a href="solaris-flatten.html"><span>← 54</span>Solaris：Flatten 放在哪，Graft Branches 的 kind</a><a class="n" href="adv-reflection-test.html"><span>56 →</span>Advection Reflection 实测与验证方法</a></nav>

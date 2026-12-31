@@ -127,10 +127,10 @@ figcaption{color:var(--mute)}
 <h3 id="动力学解算参数">动力学解算参数</h3>
 <p>首先调整基础参数——环境温度、<code>Gas Dissipate</code>、buoyancy 浮力、wind 风向和发射源设置，建立云体的整体轮廓与运动方向。然后添加 <code>Gas Disturb</code>、<code>Gas Turbulence</code>、<code>Gas Configurement</code> 等微解算器，通过高频扰动与多级噪声制造云表面纹理。</p>
 <figure>
-<img src="img/billowy-cloud-2.webp" alt="笔记原图" loading="lazy">
+<img src="img/billowy-cloud-2.webp" alt="配图" loading="lazy">
 </figure>
 <figure>
-<img src="img/billowy-cloud-3.webp" alt="笔记原图" loading="lazy">
+<img src="img/billowy-cloud-3.webp" alt="配图" loading="lazy">
 </figure>
 <p>第1至13节涵盖以下内容：</p>
 <ul>
@@ -141,7 +141,7 @@ figcaption{color:var(--mute)}
 <p>解决这些问题后，进入第14至18节。</p>
 <h3 id="体积着色与灯光">体积着色与灯光</h3>
 <figure>
-<img src="img/billowy-cloud-4.webp" alt="笔记原图" loading="lazy">
+<img src="img/billowy-cloud-4.webp" alt="配图" loading="lazy">
 </figure>
 <p>这是一个<b>体积云着色器</b>，按照正常的体积渲染衰减是达不到真实的衰减感，所以通过自定义密度曲线与各向异性曲线人为干涉光线穿透与散射层次，最终输入到 <code>kma_pyroshader1</code> 实现以下效果：</p>
 <ul>
