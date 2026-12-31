@@ -174,10 +174,9 @@ document.getElementById('zo').addEventListener('click',()=>{const nk=Math.max(k/
 
 const CAT={proj:'工程项目',tip:'技巧',res:'调研'};
 const CATD={proj:'完成或计划中的工程，每个工程一篇或数篇。',tip:'可迁移到其他镜头的固定做法。',res:'性能与数据实测。'};
-const mod=c=>{const nbs=E.filter(e=>e[0]===c.id||e[1]===c.id).map(e=>{const o=by[e[0]===c.id?e[1]:e[0]];return `<a href="#${o.id}">${esc(o.n)}</a>（${esc(e[2])}）`});
+const mod=c=>{
 return `<article class="mod" id="${c.id}"><div class="tab">${c.en}</div><div class="box">
 <h3>${esc(c.n)}</h3><p class="desc">${esc(c.d)}</p>
-${nbs.length?`<p class="links">连着：${nbs.join('、')}</p>`:''}
 <ul class="its">${c.it.map(t=>`<li><a href="p/${t[1]}.html">${esc(t[0])}</a></li>`).join('')}</ul>
 </div></article>`};
 document.getElementById('hall').innerHTML=Object.keys(CAT).map(k=>{const cs=C.filter(c=>c.cat===k);const n=cs.reduce((s,c)=>s+c.it.length,0);
