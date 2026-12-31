@@ -657,9 +657,6 @@ var GasLab = (function () {
       this.pickWrap = pk; R.insertBefore(pk, ctl);
     }
     this.ro = el("p", "ro"); R.appendChild(this.ro);
-    if (c.link !== false && c.focus) {
-      var a = el("a", "gl-link", "在总组合图里看这一环 →"); a.href = "../index.html#case"; R.appendChild(a);
-    }
     this.sim = this.makeSim();
     this.setPanels(c.panels[this.mode] || c.panels);
     this.focusStage = null;
