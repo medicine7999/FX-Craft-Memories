@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLIP 粒子预览着色：速度 + 涡度 → 深蓝/白色带 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#tools">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="flipbook.html" aria-label="上一篇">←</a><a href="cache-map.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>47</b>　预览与流程　·　技巧</div><h1>FLIP 粒子预览着色：速度 + 涡度 → 深蓝/白色带</h1></div>
+<article>
+<h2 id="用途">用途</h2>
+<p>拍屏 / 视口预览 FLIP 粒子时，用一条色带把粒子按”有多激烈”着色：平静的水体是深蓝，激烈的地方（白水、翻滚、飞溅）渐变成白色。这样一眼就能把白水和水体分开，比默认的浅蓝单色好判断形态。</p>
+<p>只是预览着色（写 Cd），不参与模拟，也不代替正式的 whitewater。</p>
+<h2 id="来源">来源</h2>
+<p>参考工程 beachz：<code>beach__fx_v005_beach.hip</code> 里的 <code>/obj/flattank_fluid/fluid_prev</code>（<code>Attribute VOP</code>，输出 Cd）。<code>fluid_prev1</code> 是同一套设置，接在 <code>object_merge</code> 后面。</p>
+<h2 id="做法">做法</h2>
+<p>输入值 = 速度项 + 涡度项，相加后 clamp 到 0–1，再查一条颜色色带：</p>
+<ul>
+<li>速度项：<code>fit(length(v), srcmin, srcmax, 0, 1)</code>，参考里 0.05 → 5 m/s</li>
+<li>涡度项：<code>fit(vorticity, srcmin2, srcmax2, 0, 1)</code>，参考里 2 → 50</li>
+<li>两项各有一个开关（<code>Speed OFF-ON</code> / <code>Vorticity OFF-ON</code>），关掉的那项用常数 0 代替</li>
+<li>两项相加 → clamp(0, 1) → 色带 → Cd</li>
+</ul>
+<h2 id="色带数值插值-monotone-cubic">色带数值（插值 Monotone Cubic）</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>位置</th>
+<th>R</th>
+<th>G</th>
+<th>B</th>
+<th>颜色</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>0</td>
+<td>0.08</td>
+<td>0.2</td>
+<td>深蓝（平静水体）</td>
+</tr>
+<tr class="even">
+<td>0.5</td>
+<td>0.2</td>
+<td>0.5</td>
+<td>0.5</td>
+<td>青灰（过渡）</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>白（激烈 / 白水）</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Monotone Cubic</code> 插值不会过冲，颜色不会超出端点，过渡也比 Linear 柔和。</p>
+<h2 id="等价-vexpoint-wrangle">等价 VEX（Point Wrangle）</h2>
+<pre class="c"><code>// 预览着色：速度 + 涡度 → 色带
+float s = chi(&quot;use_speed&quot;) ? fit(length(v@v), chf(&quot;speed_min&quot;), chf(&quot;speed_max&quot;), 0, 1) : 0;
+float w = chi(&quot;use_vort&quot;)  ? fit(f@vorticity, chf(&quot;vort_min&quot;), chf(&quot;vort_max&quot;), 0, 1) : 0;
+@Cd = chramp(&quot;color&quot;, clamp(s + w, 0, 1));   // color 设成上表的三个点，Monotone Cubic</code></pre>
+<p>注意 vorticity 在参考里是标量（bind 的 float），如果缓存里是向量，要先取长度。</p>
+<h2 id="用到别的镜头时要改范围">用到别的镜头时要改范围</h2>
+<p>参考是浅滩海浪，水速普遍很低，5 m/s 就已经映射到白。范围必须按自己镜头的速度分布重定，否则整片发白：</p>
+<ul>
+<li>先统计缓存里速度和涡度的分位数（比如 50% / 95%），让”平静水体”落在 0 附近、“真正的白水”落在 1 附近。</li>
+<li>瀑布（<code>stone_gate</code>）：崖口出水就有约 5 m/s，下落到 15–20 m/s。速度项可以先试 8 → 25，涡度项按实测再定；只靠速度的话整条下落段都会偏白，涡度项才能把翻滚和光滑段分开。</li>
+<li>缓存里没有 vorticity 属性时：在 SOP 里用 <code>VDB from Particles</code> 把 v 转成速度场 → <code>VDB Analysis</code>（Curl）→ 取长度 → <code>Volume Sample</code> 回到粒子。</li>
+</ul>
+<h2 id="小结">小结</h2>
+<p>这一招的核心是”两项相加再 clamp”：速度快 或 旋转强，任意一项够大就变白；两项都弱才是深蓝。数值范围是跟镜头走的，色带三个点可以直接照抄。</p>
+
+</article>
+<nav class="pn"><a href="flipbook.html"><span>← 46</span>拍屏流程</a><a class="n" href="cache-map.html"><span>48 →</span>缓存导图</a></nav>
+</main>
+
+</body>
+</html>

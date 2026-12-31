@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地震破坏 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#destroy">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="pyro-flatten.html" aria-label="上一篇">←</a><a href="rebelway-house.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>10</b>　破碎与建筑　·　工程项目</div><h1>地震破坏</h1></div>
+<article>
+<p><b>建筑分件破碎 → 自定义约束网络 → Bullet 主解算 → impact/debris/smoke/advected particles 二级效果 → 缓存读回分材质渲染</b> 的流水线。</p>
+<p>先把建筑拆成可控物理构件，再用多层约束控制破坏节奏，最后用 impact 派生尘土/碎屑/粒子，并通过分材质缓存读回做最终渲染的Houdini 破坏工程。</p>
+<h2 id="工程规模与时间线">1. 工程规模与时间线</h2>
+<ul>
+<li>总节点数：<code>16133</code></li>
+<li>FPS：<code>25</code></li>
+<li>播放范围：<code>0–250</code></li>
+<li>主相机：<code>/obj/RenderCam_New_9</code></li>
+<li>Mantra 输出：
+<ul>
+<li><code>/out/mantra_normal</code> → <code>D:/Work/Village_House_Destruction/Renders/Normal/<span class="math inline"><em>O</em><em>S</em>.</span>F4.exr</code></li>
+<li><code>/out/mantra_draft</code> → 同 Normal 路径</li>
+<li><code>/out/mantra_background</code> → <code>D:/Work/Village_House_Destruction/Renders/Background/<span class="math inline"><em>O</em><em>S</em>.</span>F4.exr</code></li>
+</ul></li>
+</ul>
+<p>注意：渲染输出目录目前不存在；<code>D:/cache_1/vhd</code> 存在，但几个关键 <code>.bgeo.sc</code> 样例帧没找到；<code>I:/FARM/HOUDINI/datacache/FRACTURE/NEW</code> 也不存在。</p>
+<h2 id="顶层结构">2. 顶层结构</h2>
+<p>核心顶层对象：</p>
+<ul>
+<li><code>/obj/MAIN</code>：主建筑破碎、RBD、约束、debris/smoke/粒子源，最大网络，6353 个子节点</li>
+<li><code>/obj/Fluid</code>：烟/尘源、碰撞体、密度/速度场准备，4706 个节点</li>
+<li><code>/obj/Fluid_SIM</code>：体积烟雾 DOP，205 个节点</li>
+<li><code>/obj/Dispers</code>：二级漂散粒子缓存/导入</li>
+<li><code>/obj/Dispers_SIM</code>：POP advection by volumes</li>
+<li><code>/obj/TO_RENDER_*_cache</code>：最终按材质/构件读缓存并渲染</li>
+<li><code>/obj/Debris_To_Render_cache</code>、<code>/obj/Glass_To_Render_cache</code>：碎屑和玻璃最终缓存</li>
+<li><code>/obj/Props</code>、<code>/obj/Ground</code>：道具与地面</li>
+</ul>
+<h2 id="主思路分件建筑-rbd">3. 主思路：分件建筑 RBD</h2>
+<p><code>/obj/MAIN</code> 的原作者网络盒已经说明结构：</p>
+<ul>
+<li><code>Fracturing_And_Preparing_To_Dynamic</code></li>
+<li><code>Constrains</code></li>
+<li><code>Import_From_DOP</code></li>
+<li><code>Debris</code></li>
+<li><code>Glass_And_Glass_Debris</code></li>
+<li><code>Collision_For_Debris</code></li>
+<li><code>Bulid_Geometry_Displacement_To_Other_render_Not_Mantra</code></li>
+<li><code>Soft Body Immitation</code></li>
+<li><code>Eartquake_New_emitation</code></li>
+</ul>
+<p>也就是说主链路是：</p>
+<ol type="1">
+<li>Alembic 建筑部件导入</li>
+<li>分材质/构件拆组：Bricks、Stucco、Foundation、Rafter、Shingles、Slate、Windows、Furnace、Wallpapers、Outbuilding 等</li>
+<li>每类部件独立 fracture / assemble / pack</li>
+<li>写入物理属性：<code>name</code>、<code>density</code>、<code>mass</code>、<code>friction</code>、<code>bounce</code></li>
+<li>输出到一堆 <code>*_To_DOP_OUT</code></li>
+<li><code>/obj/MAIN/RBD_MAIN_SIM</code> 统一 Bullet 解算</li>
+<li>DOP import 回 SOP，提取动态几何和 impact points</li>
+<li>后续驱动 debris、smoke、glass、dispers、render cache</li>
+</ol>
+<p>典型 DOP 输入：</p>
+<ul>
+<li><code>/obj/MAIN/Bricks_To_DOP_OUT</code></li>
+<li><code>/obj/MAIN/Foundation_To_DOP_OUT</code></li>
+<li><code>/obj/MAIN/Stucco_To_DOP_OUT</code></li>
+<li><code>/obj/MAIN/Rafter_System_To_DOP_OUT</code></li>
+<li><code>/obj/MAIN/Shingles_To_DOP_OUT</code></li>
+<li><code>/obj/MAIN/Windows_To_DOP_OUT</code></li>
+<li><code>/obj/MAIN/Slate_To_DOP_OUT</code></li>
+<li><code>/obj/MAIN/Outbuilding_*_To_DOP_OUT</code></li>
+</ul>
+<h2 id="主-rbd-dop">4. 主 RBD DOP</h2>
+<p>主 DOP 是：</p>
+<p><code>/obj/MAIN/RBD_MAIN_SIM</code></p>
+<p>关键参数：</p>
+<ul>
+<li><code>startframe = 0</code></li>
+<li><code>timescale = sqrt(ch(“../Main_Scale_Controller/scaletodop”))</code></li>
+<li>显式缓存名：<code><span class="math inline">$HIP/cache_$</span>{OS}_$SF.sim</code></li>
+</ul>
+<p>主 RBD 对象包括：</p>
+<ul>
+<li><code>Bricks</code></li>
+<li><code>Stucco</code></li>
+<li><code>Foundation</code></li>
+<li><code>Rafter_System</code></li>
+<li><code>Shingles</code></li>
+<li><code>Wallpapers</code></li>
+<li><code>Furnace</code></li>
+<li><code>Windows</code></li>
+<li><code>Slate</code></li>
+<li><code>Ridge</code></li>
+<li><code>Rainwater_System</code></li>
+<li><code>Door</code></li>
+<li><code>Stairs</code></li>
+<li><code>Ground</code></li>
+<li>一整套 <code>Outbuilding_*</code></li>
+</ul>
+<p>主解算尾部：</p>
+<p><code>gravity3 → bulletrbdsolver5 → impactanalysis1 → multisolver2 → OUT</code></p>
+<h2 id="约束系统是这个工程的关键">5. 约束系统是这个工程的关键</h2>
+<p>工程里有两个自定义 HDA：</p>
+<ul>
+<li><code>My_Constraint_Between.hda</code></li>
+<li><code>My_Constraint_Conetwist.hda</code></li>
+</ul>
+<p>在节点里对应：</p>
+<ul>
+<li><code>my_constraint_between</code></li>
+<li><code>my_constraint_conetwist</code></li>
+</ul>
+<p>约束大概分三类：</p>
+<ol type="1">
+<li><b>Glue 主墙体/瓦片约束</b>
+<ul>
+<li><code>/obj/MAIN/RBD_MAIN_SIM/GLUE_MAIN_WALLS</code></li>
+<li><code>/obj/MAIN/RBD_MAIN_SIM/GLUE_CONSTRAINTS_Slate</code></li>
+<li>glue strength 示例：
+<ul>
+<li>主墙：<code>250*1.1</code></li>
+<li>slate：<code>10*3/2.4</code></li>
+</ul></li>
+</ul></li>
+<li><b>Hard / between 连接</b>
+<ul>
+<li><code>BETWEEN_CONSTRAINTS_Slate_To_Rafter_System</code></li>
+<li><code>BETWEEN_CONSTRAINTS_Windows_To_Stucco</code></li>
+<li><code>BETWEEN_CONSTRAINTS_Outbuilding_To_Stucco</code></li>
+<li><code>BETWEEN_CONSTRAINTS_Ridge_TO_Slate</code></li>
+<li><code>Spring_Rainwater_TO_Rafter_TEST</code></li>
+</ul></li>
+<li><b>Cone twist 旋转约束</b>
+<ul>
+<li><code>CONE-TWIST_CONSTRAINTS_Rafter_System</code></li>
+<li><code>CONE-TWIST_CONSTRAINTS_Windows</code></li>
+<li><code>CONE-TWIST_CONSTRAINTS_Outbuilding</code></li>
+<li><code>CONE-TWIST_Rainwater</code></li>
+</ul></li>
+</ol>
+<p>破坏逻辑很直白：DOP 里的 sopsolver 检查约束 primitive 属性：</p>
+<pre class="c"><code>if (@angle&gt;@breakAngle||@torque&gt;@breakTorque)
+    removeprim(0,@primnum,0);</code></pre>
+<p>或：</p>
+<pre class="c"><code>if (@torque&gt;@breakTorque)
+    removeprim(0,@primnum,0);</code></pre>
+<p>这说明约束不是简单 glue 一断到底，而是每类连接有自己的 <code>breakAngle / breakTorque</code> 控制。</p>
+<h2 id="地震软体假象">6. 地震/软体假象</h2>
+<p>网络盒里有：</p>
+<ul>
+<li><code>Eartquake_New_emitation</code></li>
+<li><code>Eartquake_New_emitation3</code></li>
+<li><code>Soft_Body</code></li>
+<li><code>Soft_Body1</code></li>
+<li><code>Soft Body Immitation</code></li>
+</ul>
+<p>关键节点：</p>
+<ul>
+<li><code>/obj/MAIN/squashstretch_MAIN</code></li>
+<li><code>/obj/MAIN/transform_MAIN</code></li>
+<li><code>/obj/MAIN/squashstretch_MAIN5</code></li>
+<li><code>/obj/MAIN/transform_MAIN5</code></li>
+</ul>
+<p><code>Props</code> 和 <code>Ground</code> 里也引用：</p>
+<p><code>ch(“../../MAIN/squashstretch_MAIN/strength”)</code></p>
+<p>所以地震感不是只靠 DOP 碰撞，SOP 层还有统一 squash/stretch / transform 控制，用来给 props、ground 或某些几何加整体震动/弹性假象。</p>
+<h2 id="二级效果debris-smoke-advected-particles">7. 二级效果：Debris / Smoke / Advected particles</h2>
+<p>主 RBD 后有缓存：</p>
+<p><code>/obj/MAIN/RBD_MAIN_SIM_and_IMPACTS</code></p>
+<p>输出：</p>
+<p><code>D:/cache_1/vhd/<span class="math inline"><em>O</em><em>S</em>.</span>HIPNAME.$F3.bgeo.sc</code></p>
+<p>这个缓存不仅包含动态几何，还导出 impact points，供后续：</p>
+<ul>
+<li><code>Debris_To_Source_Smoke_Cache1</code></li>
+<li><code>Impacts_To_Source_Smoke_Cache1</code></li>
+<li><code>EMITTER_SOURCE_SMOKE_CACHE1</code></li>
+<li><code>SMOKE_FROM_DESTR_CACHE_v2</code></li>
+<li><code>Debris_Cache_For_Advect_Particles1</code></li>
+<li><code>ADVECTED_PARTICLES1</code></li>
+</ul>
+<p>烟雾主链：</p>
+<ul>
+<li><code>/obj/MAIN/smoke_sim1</code></li>
+<li><code>/obj/Fluid</code></li>
+<li><code>/obj/Fluid_SIM</code></li>
+</ul>
+<p>粒子漂散链：</p>
+<ul>
+<li><code>/obj/Dispers/OUT_Source_Particles</code></li>
+<li><code>/obj/Dispers/OUT_SMOKE_VEL</code></li>
+<li><code>/obj/Dispers_SIM/popsource2</code> 读取 source particles</li>
+<li><code>/obj/Dispers_SIM/popadvectbyvolumes2</code> 读取 smoke vel</li>
+<li><code>/obj/Dispers_Render_Cache/file2</code> 读 <code>D:/cache_1/vhd/Advection_particles_v2.$F3.bgeo.sc</code></li>
+</ul>
+<h2 id="最终渲染不是直接渲-dop而是读缓存分层">8. 最终渲染不是直接渲 DOP，而是读缓存分层</h2>
+<p>最终渲染对象几乎都读：</p>
+<p><code>D:/cache_1/vhd/RBD_MAIN_SIM_and_IMPACTS.rebuild_v13.$F3.bgeo.sc</code></p>
+<p>然后按材质/构件 delete、material、attribdelete、groupdelete：</p>
+<ul>
+<li><code>/obj/TO_RENDER_bricks_cache</code></li>
+<li><code>/obj/TO_RENDER_foundation_cache</code></li>
+<li><code>/obj/TO_RENDER_shingless_cache</code></li>
+<li><code>/obj/TO_RENDER_furnace_cache</code></li>
+<li><code>/obj/TO_RENDER_slate_cache</code></li>
+<li><code>/obj/TO_RENDER_soft_metal_cache</code></li>
+<li><code>/obj/TO_RENDER_wallpapers_cache</code></li>
+<li><code>/obj/TO_RENDER_out_building_ALL_cache</code></li>
+</ul>
+<p>特殊的：</p>
+<ul>
+<li><code>TO_RENDER_stucco_cache</code></li>
+<li><code>TO_RENDER_windows_cache</code></li>
+<li><code>TO_RENDER_rafter_system_cache</code></li>
+</ul>
+<p>这三个还有复杂 <code>DISPLACE_SETUP</code> / <code>transformpieces</code>，说明它们在缓存读回后又做了破碎面/边缘位移细节，而不是裸渲染模拟结果。</p>
+<h2 id="当前最值得看的节点入口">9. 当前最值得看的节点入口</h2>
+<p>如果你打开 Houdini，要理解工程，我建议按这个顺序看：</p>
+<ol type="1">
+<li><code>/obj/MAIN</code> 网络盒 <code>Fracturing_And_Preparing_To_Dynamic</code></li>
+<li><code>/obj/MAIN</code> 网络盒 <code>Constrains</code></li>
+<li><code>/obj/MAIN/RBD_MAIN_SIM</code></li>
+<li><code>/obj/MAIN/RBD_MAIN_SIM_and_IMPACTS</code></li>
+<li><code>/obj/MAIN</code> 网络盒 <code>Debris</code></li>
+<li><code>/obj/Fluid</code> → density / collisions / vel source</li>
+<li><code>/obj/Fluid_SIM</code></li>
+<li><code>/obj/Dispers</code> + <code>/obj/Dispers_SIM</code></li>
+<li><code>/obj/TO_RENDER_*_cache</code></li>
+<li><code>/out/mantra_normal</code></li>
+</ol>
+
+</article>
+<nav class="pn"><a href="pyro-flatten.html"><span>← 09</span>Sparse Pyro 平铺成一棵微解算器树（未完成）</a><a class="n" href="rebelway-house.html"><span>11 →</span>Rebelway 房屋建模笔记</a></nav>
+</main>
+
+</body>
+</html>

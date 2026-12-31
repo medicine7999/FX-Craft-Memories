@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COP 地形：管道模型侵蚀与 GPU 改写 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#terrain">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="terrain-vex.html" aria-label="上一篇">←</a><a href="pop-steer.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>15</b>　岩石与地形　·　工程项目</div><h1>COP 地形：管道模型侵蚀与 GPU 改写</h1></div>
+<article>
+<p>Copernicus 节点本身的耗时实测见 <a href="cop-terrain.html">COP 地形性能实测</a>；这一篇是把 SOP 里的地形算法搬到 COP（GPU）时怎么分类、怎么改写侵蚀。</p>
+<h2 id="迁移的分类">迁移的分类</h2>
+<p>先按读写地址给 SOP 里的算法归类：</p>
+<ul>
+<li>能直接搬：逐点、固定模板、数据驱动采样三类。地形里的 Remap、按高度或坡度生成 mask、平滑、噪波叠加、用噪波扭曲地形；合成里的调色、叠层、模糊、变形。SOP 里一个 <code>Volume Wrangle</code> 逐格写的 VEX，到 COP 里对应一个 OpenCL kernel：每线程负责一个像素，读自己和固定邻居，写回自己。逻辑逐行照搬，差别只在语法和边界处理；COP 有现成节点能拼出来的直接用节点。</li>
+<li>要改写：依赖串行或间接写的算法，典型是侵蚀。</li>
+<li>不值得搬：一次性预处理、全是分支的逻辑、需要真正几何拓扑的操作，留在 SOP 用 CPU。COP 与 heightfield 互通（地形本来就是二维 Volume），处理完转回几何即可。一段连续管线尽量留在同一边，不要每个节点在 CPU 和 GPU 之间倒一次。</li>
+</ul>
+<h2 id="管道模型virtual-pipe侵蚀五步">管道模型（virtual pipe）侵蚀五步</h2>
+<p>CPU 上常见的水滴法逐滴串行模拟、一路往别的格子写，GPU 上无法并行。管道模型不追踪水滴：每个格子与上下左右四个邻居之间各有一根管子，每步在整张网格上并行计算。H = 地形高度 + 水深，d 为四个方向：</p>
+<pre><code>step1 流量（模板）    flux(x, d) = max(0, flux_old(x, d) + dt · g · (H(x) − H(x+d)))
+step2 限流（逐点）    四个方向出流之和超过本格现有水量时，整体按比例缩小
+step3 水深（模板读）  water_new(x) = water(x) + dt · (邻居流向我的量之和 − 我流出的量之和)
+step4 冲刷沉积（逐点）由流量算流速，按流速和坡度算本格可携带的泥沙量，多则沉积，少则冲刷
+step5 泥沙平流（采样）sediment_new(x) = sediment(x − v · dt)    // 回溯取样平流</code></pre>
+<figure class="svgf">
+<svg viewBox="0 0 720 270" role="img" aria-label="管道模型：中心格与四个邻居之间的流量，以及 step3 的读取方式" style="width:100%;height:auto">
+<defs><marker id="pp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--acc)"/></marker></defs> <defs><marker id="pq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--hin)"/></marker></defs> <rect x="40" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="40" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="40" y="104" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="40" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="40" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="82" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="82" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="82" y="104" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="82" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="82" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="124" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="124" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="124" y="104" width="42" height="42" fill="var(--g1)" stroke="var(--rule)"/> <rect x="124" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="124" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="166" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="166" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="166" y="104" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="166" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="166" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="208" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="208" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="208" y="104" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="208" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="208" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <line x1="155.0" y1="125.0" x2="185.0" y2="125.0" stroke="var(--acc)" stroke-width="2.4" marker-end="url(#pp)"/> <line x1="135.0" y1="125.0" x2="125.0" y2="125.0" stroke="var(--acc)" stroke-width="2.4" marker-end="url(#pp)"/> <line x1="145.0" y1="135.0" x2="145.0" y2="157.0" stroke="var(--acc)" stroke-width="2.4" marker-end="url(#pp)"/> <line x1="145.0" y1="115.0" x2="145.0" y2="109.0" stroke="var(--acc)" stroke-width="2.4" marker-end="url(#pp)"/> <circle cx="145.0" cy="125.0" r="4" fill="var(--ink)"/> <text x="145.0" y="252.0" font-size="12" fill="var(--ink)" text-anchor="middle" >step1：每格向四邻各一根管子，箭头长短 = flux</text> <rect x="380" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="380" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="380" y="104" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="380" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="380" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="422" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="422" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="422" y="104" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="422" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="422" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="464" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="464" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="464" y="104" width="42" height="42" fill="var(--g1)" stroke="var(--rule)"/> <rect x="464" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="464" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="506" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="506" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="506" y="104" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="506" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="506" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="548" y="20" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="548" y="62" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="548" y="104" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="548" y="146" width="42" height="42" fill="none" stroke="var(--rule)"/> <rect x="548" y="188" width="42" height="42" fill="none" stroke="var(--rule)"/> <line x1="519.0" y1="125.0" x2="497.0" y2="125.0" stroke="var(--hin)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#pq)"/> <circle cx="527.0" cy="125.0" r="3" fill="var(--hin)"/> <line x1="451.0" y1="125.0" x2="473.0" y2="125.0" stroke="var(--hin)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#pq)"/> <circle cx="443.0" cy="125.0" r="3" fill="var(--hin)"/> <line x1="485.0" y1="159.0" x2="485.0" y2="137.0" stroke="var(--hin)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#pq)"/> <circle cx="485.0" cy="167.0" r="3" fill="var(--hin)"/> <line x1="485.0" y1="91.0" x2="485.0" y2="113.0" stroke="var(--hin)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#pq)"/> <circle cx="485.0" cy="83.0" r="3" fill="var(--hin)"/> <circle cx="485.0" cy="125.0" r="4" fill="var(--ink)"/> <text x="485.0" y="252.0" font-size="12" fill="var(--ink)" text-anchor="middle" >step3：中心格去读邻居指向自己的 flux（gather）</text>
+</svg>
+<figcaption>
+左为 step1 的流量，右为 step3 的读取：往下游的写变成从邻居的固定模板读。
+</figcaption>
+</figure>
+<p>step3 是整个改写的关键：「邻居流向我的量」由本格主动读邻居的 flux 得到，属于 gather，原来往下游的间接写变成了从上游的固定模板读。五步全并行，放进 COP 的 <code>Block Begin</code> / <code>Block End</code> 求解器块循环。热力侵蚀（坡度过陡即坍塌）同样处理：先逐格算出该往每个邻居滑多少，再由每个格子收邻居滑过来的量。</p>
+<p>通用改写规则：把「我往别人那里写」拆成两步，先「我算出要给每个邻居多少」，再「每个格子去收邻居给它的」。只要写入目标是固定邻居，间接写一定能这样改成 gather；目标不固定（粒子落在任意位置）才需要原子操作或空间哈希分桶。</p>
+<h2 id="不适合-gpu-的几类原因与对应改写">不适合 GPU 的几类原因与对应改写</h2>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>原因</th>
+<th>典型</th>
+<th>改写</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>串行依赖</td>
+<td>洪水填充式连通区域标记、逐行递推的精确距离变换、水沿流向累积</td>
+<td>多趟、每趟全并行：距离场和最近点分区用跳点洪泛（第一趟每像素看隔 N/2 的邻居，再 N/4，依次减半，log₂N 趟收敛）；连通区域用标签传播（反复取邻居最小标签）配合指针跳跃（每像素直接跳到「我的标签的标签」）压缩趟数；前缀和类累加用并行扫描。总计算量多于串行版，但 GPU 上仍快得多</td>
+</tr>
+<tr class="even">
+<td>写冲突（间接写）</td>
+<td>粒子写入网格、沉积物汇到同一低点</td>
+<td>原子加（最简单，冲突多时排队，浮点累加顺序不固定）；改成 gather（先把源按目标位置分桶，即空间哈希，每格只查自己桶）；先按目标地址排序再分段归约</td>
+</tr>
+<tr class="odd">
+<td>全局耦合</td>
+<td>压力求解类解方程</td>
+<td>冻结旧态、归并修正式迭代（天然并行、收敛慢）；红黑棋盘即时回写（按棋盘格分两半交替更新，收敛快一倍且仍并行）；多重网格（粗网格消低频误差，细网格修高频）。快速频率分解已有成熟并行实现</td>
+</tr>
+<tr class="even">
+<td>负载不均</td>
+<td>光线步进，有的像素两步出结果，有的走几百步</td>
+<td>把未完成像素压缩到队列，下一趟只处理它们（stream compaction），或先粗后细分层处理</td>
+</tr>
+</tbody>
+</table></div>
+<p>都不划算时（数据量小、逻辑全是分支、一次性预处理）回到 SOP，用 VEX 在 heightfield 或 Volume 上做，CPU 多线程跑，再拿回 Copernicus。经验法则：先问能否改写成「多趟、每趟全并行」；能改留 GPU，不能改且量不大去 CPU，不能改且量大才需要专门研究算法。</p>
+<h2 id="验证与外观差异">验证与外观差异</h2>
+<p>每迁移一个算子，把 SOP 版与 COP 版结果相减看差值图。逐点和模板类应几乎完全一致；侵蚀这类换了算法的，比的是形态而不是数值。差异最常来自边界处理（网格边缘格子怎么取邻居）和插值方式，先查这两处。</p>
+<ul>
+<li>只改计算顺序（逐点、模板从 VEX 搬到 OpenCL，并行扫描代替串行累加，标签传播代替洪水填充）：结果一致，最多差浮点舍入；Houdini 的 Volume 与 VEX 默认就是 32 位浮点，与 GPU 相同。</li>
+<li>近似算法：跳点洪泛在少数几何形状下会把个别像素的最近点找错，最后补一两趟小步长修正即可消除。原子操作做间接写，累加顺序每次不同，结果不可严格复现；需要复现就改用排序后归约。</li>
+<li>换了物理模型（水滴法 → 管道模型）：水滴法沿真实最陡路径走，能刻出细而锐利的树枝状冲沟；管道模型的水只在四个方向间流，沟有沿网格方向的倾向；回溯取样平流每步插值带来数值扩散，细节偏柔和。补法：四邻域换八邻域减轻方向倾向；平流换前后向误差修正（BFECC）或预测校正式平流压低数值扩散；最有效的是用 GPU 的速度提高分辨率和迭代次数，同等时间预算下 GPU 版常反超 CPU 版。水滴法也能搬上 GPU：同时放几万滴并行走，冲刷和沉积用原子操作写回，保住锐利冲沟，代价是水滴间相互影响只能近似、结果不可严格复现。</li>
+<li><code>HeightField Erode</code> 本身就是基于网格的侵蚀，不是水滴法；以它为基准时，与 GPU 管道模型的外观差异不会像与水滴法那样大。</li>
+</ul>
+
+</article>
+<nav class="pn"><a href="terrain-vex.html"><span>← 14</span>terrain 和 VEX 交互</a><a class="n" href="pop-steer.html"><span>16 →</span>POP Steer</a></nav>
+</main>
+
+</body>
+</html>

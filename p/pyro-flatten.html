@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sparse Pyro 平铺成一棵微解算器树（未完成） · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#fire">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="pyro-emitter.html" aria-label="上一篇">←</a><a href="earthquake.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>09</b>　烟云与火　·　工程项目</div><h1>Sparse Pyro 平铺成一棵微解算器树（未完成）</h1></div>
+<article>
+<p class="pend">
+未完成的学习工程：计划和已核实的结构在这里，平铺版 hip 与对比验证还没做。
+</p>
+<p>目标：把 Houdini 22 的 <code>Pyro Solver (Sparse)</code> 完全解开，去掉 OpenCL 和 minimal 路径，把内部 <code>smokesolver_sparse</code> 的微解算器与 Pyro 层的颜色、外力、扰动 / 湍流 / shred、燃烧、耗散节点平铺到同一层 DOP 网络，得到只有一棵微解算器树的拆解版 Pyro。只用于学习，拆解后不再继承 SideFX 之后的更新。交付物是一个版本化 hip（<code>pyro_flat_v001.hip</code> 起）：平铺后的解算树 + <code>CONTROLS</code> 总控节点 + 对比测试场景，并附对比结果。最终必须是普通节点网络，脚本只用来搭网络。</p>
+<h2 id="已核实的结构houdini-22.0.466">已核实的结构（Houdini 22.0.466）</h2>
+<ul>
+<li>必须用 <code>pyrosolver_sparse</code>，内部解算器是 <code>smokesolver_sparse</code>；<code>pyrosolver</code>、<code>pyrosolver::2.0</code>、<code>smokesolver::2.0</code> 都是已弃用的旧版。</li>
+<li><code>pyrosolver_sparse</code> 共 589 个子孙节点。直接子节点有 <code>solver</code>（<code>smokesolver_sparse</code>）、<code>output1</code>、<code>MOTION_OPERATORS</code>（merge），以及 <code>DISTURBANCE</code>、<code>SHREDDING</code>、<code>TURBULENCE</code>、<code>COLOR_BLUR</code>、<code>COLOR_SHARPEN</code>、<code>FLAMES</code>、<code>DISSIPATION</code> 等 <code>enablesolver</code> 开关；另有 <code>add_turbulence</code>（gasturbulence）、<code>disturb_vel</code> / <code>shred_vel</code>（gasdisturb::2.0）、颜色处理一组（<code>premultiply_color</code>、<code>color_blur</code>、<code>unsharp_filter</code>、<code>divide_color</code>、<code>clamp_color_vex</code>、<code>clamp_color_cl</code>）、<code>density_gravity</code>（gasfieldwrangle）、<code>gasburn1</code>、<code>gasdissipate_density</code>、<code>gasdissipate1</code>，以及若干 <code>gasopencl</code> / <code>*_cl</code> 节点和对应的 switch。这些 Pyro 层节点经 <code>solver</code> 的输入接到 smoke solver 内部的特定位置（例如 <code>MOTION_OPERATORS</code> 进 substep），平铺时必须接回原位置。</li>
+<li><code>smokesolver_sparse</code> 顶层是 <code>multisolver1</code> ← <code>switch_minimal</code>，分两条路径：<code>substep</code>（CPU 主路径，保留）和 <code>substep_minimal</code>（OpenCL 最简路径，含 <code>advect_fields_cl</code>、<code>advect_vel_cl</code>、<code>project_minimal</code>，删除）；另有一组 OCL / minimal 报错节点。</li>
+<li><code>substep</code> 的输入为 <code>[None, 'reflection']</code>；<code>reflection</code>（<code>Advection Reflection</code>，默认关）的输入按执行顺序为 CLEANUP、TEMPERATURE、ADVECTION、merge2、<code>absolute_external</code>、<code>RESIZE_ACTIVATE</code>、<code>FORCES_2</code>、<code>CORRECT_IN_COLLISIONS</code>、<code>RESET_INACTIVE</code>、<code>PRESSURE_PROJECTION</code>。</li>
+</ul>
+<p>一个子步的物理顺序（后序遍历，去掉 switch / merge / null / enable）：</p>
+<pre><code>reset_divergence → reset_collision → reset_collisionvel → 温度耗散 → 颜色锐化 / 耗散
+→ advect_fields → advect_vel → reflect → advect_temp_vel → copy_to_vel → advect_vel_normal → …
+→ gasburn1 → 密度耗散 → 颜色处理 → external forces → resize / sync / compute_active
+→ buoyancy → viscosity → collision mask → disturb / shred / turbulence → density_gravity → reset inactive → …
+→ project（gasprojectnondivergentmultigrid）→ collision_feedback → … → hourglass_filter</code></pre>
+<p>平流节点全部是 <code>gasadvectfield::2.0</code>（各有对应的 <code>gasadvectcl::2.0</code>）：</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>Field</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>solver/advect_fields</code></td>
+<td>density temperature flame <code>Cd Alpha</code> vel</td>
+<td>主平流：所有场（包括 vel）一次批量平流</td>
+</tr>
+<tr class="even">
+<td><code>solver/advect_vel</code></td>
+<td>vel</td>
+<td>速度单独平流，只在 <code>adv_vel_usesame</code> 关闭时启用（默认关，所在分支 <code>VELOCITY_ADVECTION</code> enable = 0）</td>
+</tr>
+<tr class="odd">
+<td><code>solver/advect_temp_vel</code>、<code>advect_vel_normal</code></td>
+<td><code>__temp_vel</code> / vel</td>
+<td><code>Advection Reflection</code> 用</td>
+</tr>
+<tr class="even">
+<td><code>advect_fields_cl</code>、<code>advect_vel_cl</code></td>
+<td>—</td>
+<td>OpenCL 版，删除</td>
+</tr>
+</tbody>
+</table></div>
+<p>平流参数都经 <code>ch("../adv_*")</code> 引用 <code>solver</code> 上的参数，默认 <code>adv_scheme = maccormack</code>（<code>Modified MacCormack</code>，预测校正式平流）、<code>adv_clampvalues = revert</code>、<code>adv_tracemethod = forwardeuler</code>、<code>adv_usecfl = on</code>、<code>adv_cflcond = 1.5</code>、<code>adv_limitsteps = on</code>、<code>adv_maxsteps = 50</code>、<code>adv_vel_usesame = on</code>、<code>adv_vel_reflect = disabled</code>。</p>
+<h2 id="已定的做法">已定的做法</h2>
+<ol type="1">
+<li>参数集中到 <code>CONTROLS</code>（null DOP）：原 <code>pyro</code> 节点全部参数 + <code>solver</code> 上的参数（如 <code>adv_*</code>）做成 spare 参数，所有内部表达式改指 <code>../CONTROLS/...</code>。同名冲突时，solver 参数若只是 <code>ch("../同名")</code> 就合并，否则改名 <code>smk_&lt;name&gt;</code>。</li>
+<li>保留 Sparse 的骨架：<code>RESIZE_ACTIVATE</code>、<code>compute_active</code>、<code>resize*</code>、<code>sync</code>、reset inactive 等不能删，删了就不再是 Sparse。</li>
+<li>删除：全部 <code>*_cl</code> / <code>gasopencl</code> / <code>gasadvectcl</code> 节点、只用于切换 CPU / CL 的 switch（固定到 CPU 分支后重新接线）、整条 <code>substep_minimal</code>、<code>switch_minimal</code> 和 OCL / minimal 报错节点。</li>
+<li><code>Advection Reflection</code> 一组（<code>reflection</code> 及 <code>reflect</code>、<code>advect_temp_vel</code> 等）先保留，由 CONTROLS 上的开关控制。</li>
+</ol>
+<h2 id="步骤">步骤</h2>
+<ol type="1">
+<li>hython 新建 <code>/obj/pyro_flat</code>（dopnet）和 <code>pyrosolver_sparse</code>（命名 <code>pyro</code>），对 <code>pyro</code> 与 <code>pyro/solver</code> 调 <code>allowEditingOfContents()</code>；不解锁 <code>gasadvectfield::2.0</code> 等微解算器本身。</li>
+<li>先做快照：记录 <code>pyro</code>、<code>pyro/solver</code> 下每个节点每个参数的 <code>evalAsString()</code>，以及各 merge / substep 的输入顺序。</li>
+<li>建 <code>CONTROLS</code>，复制参数模板和值（含表达式），记录改名映射。</li>
+<li>重写表达式：把 <code>ch/chs/chf/chi/chv/chramp("../X")</code>、<code>("../../X")</code>、<code>("../solver/X")</code> 改写到 <code>../CONTROLS/&lt;映射名&gt;</code>；同时检查 Python 表达式（<code>hou.parm("../...")</code>、<code>hou.pwd().parent()</code>）和字符串类型的相对节点路径参数，后者值不变但含义会变。</li>
+<li>删除 OpenCL / minimal 路径并重新接线。</li>
+<li>平铺：先把 <code>solver</code> 的内容提到 <code>pyro</code> 层，再把 <code>pyro</code> 的内容提到 dopnet 层。可试 <code>hou.Node.extractAndDelete()</code>；若它没处理好 subnet 的间接输入（<code>hou.SubnetIndirectInput</code>），手动把间接输入改接到外层实际接入该输入的节点。</li>
+<li>清理没有通到输出的孤立节点，用 network box 按物理阶段分组：清理 / 平流 / 燃烧与耗散 / 稀疏激活 / 外力与塑形 / 碰撞 / 压力投影。</li>
+</ol>
+<h2 id="验证">验证</h2>
+<ol type="1">
+<li>参数比对：平铺后对每个保留节点重读 <code>evalAsString()</code>，与快照比对，修到只剩被删节点造成的差异。</li>
+<li>检查所有节点的 <code>errors()</code> / <code>warnings()</code>。</li>
+<li>模拟对比：同一 hip 里用一个球体（<code>pyrosource</code> + <code>volumerasterizeattributes</code>）作 density / temperature / flame 源，分别接原版和平铺版，设置完全相同，各跑 30–48 帧，逐帧比较 density 总和、活跃体素数和 vel 最大值；允许极小浮点误差，明显偏差时定位到具体节点。</li>
+<li>写明删了哪些节点、保留了哪些、参数映射表和比对结果。</li>
+</ol>
+<p>平铺后仍有数百个节点。读网络时按「平流 → 加力 → 投影」主线看，其余大多是稀疏结构的维护。</p>
+
+</article>
+<nav class="pn"><a href="pyro-emitter.html"><span>← 08</span>发射源实践</a><a class="n" href="earthquake.html"><span>10 →</span>地震破坏</a></nav>
+</main>
+
+</body>
+</html>

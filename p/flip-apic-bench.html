@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLIP 与 APIC 本机基准 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#research">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="adv-reflection-test.html" aria-label="上一篇">←</a><a href="h22-cpu-gpu.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>57</b>　调研　·　调研</div><h1>FLIP 与 APIC 本机基准</h1></div>
+<article>
+<p class="att">
+附件 <code>flip_vs_apic_bench_full</code>.py（hython 运行；–quick 只跑最小一档确认能跑通，–big 额外跑约 190 万粒子一档，该档尚无结果）
+</p>
+<h2 id="测试条件">测试条件</h2>
+<ul>
+<li>机器：9950X，32 线程；Houdini 22。</li>
+<li>场景：封闭水槽 2 × 1.4 × 1 m，0.4 m 深静水，一块 0.4 m 水块从 1.2 m 高处落下；有撞击、飞溅、回落，压力投影和边界碰撞都有实际工作量。每个变体 36 帧（24 fps，1.5 秒）。</li>
+<li>规模：<code>Particle Separation</code> 0.04 / 0.02 / 0.012，约 2 万 / 14 万 / 57 万粒子。</li>
+<li>变体：<code>FLIP Grid Scale</code> 2（默认）、<code>APIC Grid Scale</code> 2、<code>APIC Grid Scale</code> 1.5（文档建议）、<code>FLIP Grid Scale</code> 1.5（用来把「网格变细的代价」与「APIC 本身的代价」分开）。</li>
+<li>每个变体在全新场景中重建并关闭 DOP 内存缓存；先跑一次预热丢弃结果；稳定段取第 2 帧之后的平均值和中位数；耗时分解单独开性能监视器跑，不与计时混在一起。</li>
+</ul>
+<h2 id="速度">速度</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>规模</th>
+<th>FLIP gs2</th>
+<th>APIC gs2</th>
+<th>APIC gs1.5</th>
+<th>FLIP gs1.5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>约 2 万粒子</td>
+<td>0.046 s/帧</td>
+<td>+13%</td>
+<td>+89%</td>
+<td>+48%</td>
+</tr>
+<tr class="even">
+<td>约 14 万</td>
+<td>0.092 s/帧</td>
+<td>+23%</td>
+<td>+90%</td>
+<td>+43%</td>
+</tr>
+<tr class="odd">
+<td>约 57 万</td>
+<td>0.179 s/帧</td>
+<td>+18%</td>
+<td>+121%</td>
+<td>+79%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>APIC 比 FLIP 慢约 13–23%。同一设置重复跑的波动只有 2%，差距不是测量噪声。</li>
+<li>单线程下 APIC 也慢 21%，差异不是多线程造成的。</li>
+</ul>
+<h2 id="耗时分解性能监视器中等规模">耗时分解（性能监视器，中等规模）</h2>
+<ul>
+<li>粒子到网格的传递：APIC 比 FLIP 慢 97%，接近翻倍；网格到粒子一步 APIC 多约 4 ms。</li>
+<li>压力投影两者几乎相同（+1%）。</li>
+<li>传递在 FLIP 的一帧中约占 26%，翻倍后总体多出约 20%。APIC 只在传递这一步更贵。</li>
+</ul>
+<h2 id="内存与缓存">内存与缓存</h2>
+<ul>
+<li>APIC 每个粒子多存 Lx、Ly、Lz 三个向量（9 个浮点、36 字节），每粒子属性从 28 字节变为 64 字节，缓存文件约为 FLIP 的 2.5 倍。</li>
+<li>按文档建议把 <code>Grid Scale</code> 调到 1.5 时，<code>FLIP Object</code> 按体素播种粒子，同样的 <code>Particle Separation</code> 下粒子数约为 2.3 倍；总耗时约为 FLIP 默认的 2 倍，缓存约 6 倍。这才是「要 APIC 的细节效果」时真正付出的代价。</li>
+</ul>
+<h2 id="行为指标的局限">行为指标的局限</h2>
+<p>每帧总动能、飞溅粒子（高于水面 6 倍粒子间距）比例这类粗指标，四个变体几乎看不出差别。FLIP 与 APIC 的真正区别在液面噪声和涡旋细节，要看渲染画面。</p>
+<h2 id="另一份脚本测得只慢-3的问题">另一份脚本测得「只慢 3%」的问题</h2>
+<ul>
+<li>结论段落是提前写死的固定文本，不随实际数字变化。</li>
+<li>没有验证 APIC 是否真正生效：用 <code>parm("veltransfer").set("apic")</code> 切换，若菜单取值名不对，两次跑的都是 FLIP，3% 只是测量误差。</li>
+<li>场景是一个方块在空中自由下落，没有碰撞、发射和飞溅，耗时构成与真实镜头不同；也没开性能监视器拆分。</li>
+</ul>
+<h2 id="验证模式是否生效">验证模式是否生效</h2>
+<ul>
+<li>第 2 帧后检查粒子属性：APIC 必须有 Lx、Ly、Lz，FLIP 必须没有，不符合就中止该变体。</li>
+<li>DOP 模拟对象直接读取不便时，用 <code>DOP Import</code> 把粒子拿到 SOP 层再看属性。</li>
+<li>切换模式后读结果前要重置模拟缓存，否则读到的是上一次的结果（连包围盒都完全相同就是这个症状）。</li>
+</ul>
+<p>选择上：算力代价是 13–23%，真正的代价在内存，以及为保细节可能提高的分辨率；FLIP 与 APIC 的取舍仍按「要飞溅还是要干净的涡旋」决定。</p>
+
+</article>
+<nav class="pn"><a href="adv-reflection-test.html"><span>← 56</span>Advection Reflection 实测与验证方法</a><a class="n" href="h22-cpu-gpu.html"><span>58 →</span>Houdini 22 求解器 CPU / GPU 异构实测</a></nav>
+</main>
+
+</body>
+</html>

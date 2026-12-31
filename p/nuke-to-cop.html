@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuke 到 COP：迁移差异与 COP 的任务范围 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#tools">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="origin-precision.html" aria-label="上一篇">←</a><a href="solaris-flatten.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>53</b>　预览与流程　·　技巧</div><h1>Nuke 到 COP：迁移差异与 COP 的任务范围</h1></div>
+<article>
+<h2 id="迁移时会卡住的四处差异">迁移时会卡住的四处差异</h2>
+<ol type="1">
+<li>Roto 不是画出来的，是几何光栅化出来的：遮罩形状在 SOP 里用曲线或几何体做，再用 <code>Rasterize Curves</code> 或 <code>Rasterize Geometry</code> 变成图层。形状可程序化生成、用 SOP 工具做动画，但没有手绘逐帧修形的便利。<code>SDF Shape</code> 用距离场描述形状，边缘软硬由一个阈值控制。</li>
+<li>图层有类型（Mono、UV、RGB、RGBA、ID），Nuke 是一条流里带一堆通道。Nuke 的「Copy 把 alpha 塞进去」在 COP 里是 <code>Channel Join</code> 把一个 Mono 层并进 RGBA，或用 <code>Mono to RGBA</code>。alpha 本身就是一条独立的 Mono 层在节点间传，Blur 接 Mono 层只模糊一个通道；代价是连线比 Nuke 多。</li>
+<li>Transform 2D 默认重新光栅化像素，也可以只移动图层、不动数据，连续几次变换无损，最后统一光栅化。与 Nuke 多个 Transform 串联自动合并、只滤波一次是同一目的。</li>
+<li><code>OpenCL COP</code> 是对应 <code>Nuke Expression</code>、MergeExpression、BlinkScript 的万能节点：逐像素数学写成原生 kernel，直接跑 GPU，可用 float3 / float4。Nuke 的 Expression 是逐通道写标量表达式，要真正的 float4 得用 BlinkScript。</li>
+</ol>
+<h2 id="keylight-式色差抠像的两种手搭法">Keylight 式色差抠像的两种手搭法</h2>
+<p>色差抠像约等于 G − max(R, B) 再裁黑白点，去溢色为 G = min(G, (R + B)/2)。</p>
+<ul>
+<li>节点式：<code>Channel Split</code> 拆出 R、G、B → Blend 取 max(R, B) → 用 G 减它 → Remap 裁黑白点 → <code>Channel Join</code> 合回。适合理解原理。</li>
+<li>一个 OpenCL kernel 把这几步写成几行。适合实际使用。</li>
+</ul>
+<p>结果不保证与 Keylight 逐像素一致（其 screen balance、screen gain 的算法未公开）。</p>
+<h2 id="小技巧">小技巧</h2>
+<ul>
+<li><code>Nuke Viewer</code> 的 R / G / B / A 切换不是节点，是显示设置，数据流不变；COP 视口同样有显示设置可选输出图层和单通道。要把某个通道当图用，才是节点的事：<code>Channel Split</code> 拆出 Mono 层，等价于 Nuke 用 Shuffle 把 G 铺到 RGB。</li>
+<li>COP 做平铺贴图要自己处理边界环绕，节点不像 <code>Substance Designer</code> 那样默认无缝。</li>
+</ul>
+<h2 id="跨软件交换贴图的数据约定">跨软件交换贴图的数据约定</h2>
+<p>同名算子在 Nuke 与 Substance 里结果常不同，原因在数据约定：</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>约定</th>
+<th>Nuke</th>
+<th>Substance</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>值域</td>
+<td>线性、scene-referred float，可远大于 1</td>
+<td>多为 <code>sRGB</code> 编码、0–1 的 8/16 位</td>
+<td>multiply、overlay 在两种值域下结果完全不同，依赖 0.5 分界的 overlay 差别最大</td>
+</tr>
+<tr class="even">
+<td>alpha</td>
+<td>默认预乘</td>
+<td>基本按直通 alpha</td>
+<td>来回传时显式 Premult / Unpremult，否则边缘出黑边或白边</td>
+</tr>
+<tr class="odd">
+<td>数据贴图</td>
+<td>只当普通三通道数字</td>
+<td>区分 normal 的 OpenGL / DirectX 约定（Y 通道是否翻转），height、roughness 按线性非颜色读取</td>
+<td>从 Substance 拿进 Nuke 时把这些图标为 raw / 非颜色，不让 OCIO 转换</td>
+</tr>
+</tbody>
+</table></div>
+<p>方向型数据随空间变换必须跟着变：旋转一张 normal、motion vector、flow map，像素换了位置，存的方向也要同步旋转。Nuke 里直接 Transform 一张 motion vector 通道，VectorBlur 会糊错方向；Designer 里旋转、镜像法线贴图，要单独处理通道（翻转 G 或交换 R / G）。COP 图层不带 SOP type info 那样的变换语义，一层存的是颜色还是方向要在网络里自己分清；MaterialX 区分 color3 与 vector3，有 transformvector、transformnormal 节点，normalmap 节点按切线空间转换，方向语义由系统保证。</p>
+<h2 id="cop-与-materialx-的分工">COP 与 MaterialX 的分工</h2>
+<p>逐点运算两边都能做，按性能和可维护性决定放哪边；需要邻域（blur、erode/dilate、distance、flood fill、由 height 求曲率）、需要迭代或模拟、计算量大、或要拿模拟和几何结果驱动的，在 COP 里烘成图，再由 MaterialX 的 image 节点读入；值依赖渲染时才知道的量（视角、细分后的表面、光线命中点属性）或需要无限分辨率、又很便宜的，写在 MaterialX 里。COP 管生产图，MaterialX 管在表面上怎么用这张图。</p>
+<h2 id="cop-能做的八类任务">COP 能做的八类任务</h2>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>类别</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>程序化纹理</td>
+<td>噪波、ramp、SDF 形状、<code>Stamp Points</code> 叠出材质贴图，生成法线图；<code>Texture Mask Paint</code> 在几何上画遮罩</td>
+</tr>
+<tr class="even">
+<td>地形</td>
+<td>heightfield 的 height、mask 本质是 Mono 层，可给地形生成纹理，也可用图像处理加工地形</td>
+</tr>
+<tr class="odd">
+<td>slap comp 与后期</td>
+<td>Solaris 渲染阶段叠 AOV、调色、辉光、景深；H21 起标注可用于生产，结果可在 <code>Render Gallery</code> 和 Vulkan 视口查看</td>
+</tr>
+<tr class="even">
+<td>NPR 风格化</td>
+<td>边缘检测、分区最小方差平滑滤镜，做线稿、色块、绘画感</td>
+</tr>
+<tr class="odd">
+<td>几何与图像互转</td>
+<td><code>Rasterize Geometry</code> 按相机或 UV 空间把模型渲成图层，<code>Layer to Geometry</code> 转回几何，SOP 点和曲线直接驱动纹理</td>
+</tr>
+<tr class="even">
+<td>模拟</td>
+<td>求解器块做反应扩散类图案生长；<code>Pyro Advect</code>、<code>Pyro Turbulence</code> 等直接处理 VDB</td>
+</tr>
+<tr class="odd">
+<td>机器学习</td>
+<td>ONNX 推理与图像分割作为滤镜节点运行，如自动分割物体遮罩</td>
+</tr>
+<tr class="even">
+<td>烘焙与自定义计算</td>
+<td>H22 的 <code>Bake Pre-Process</code> 贴图烘焙流程；OpenCL 节点自写 kernel</td>
+</tr>
+</tbody>
+</table></div>
+<p>另有 H21 的实时视频输入等实验性功能。成熟、被大量使用的只有纹理、地形和 slap comp；模拟和机器学习仍偏探索。目前没有工作室公开把最终合成从 Nuke 整体迁到 Copernicus，SideFX 的定位是部分合成任务与 slap comp。无实拍、无抠像、无逐帧 roto 的个人 CG 镜头，调色、叠层、景深、辉光在 COP 里完成即可，省去导出 EXR 和切换软件；涉及实拍素材的合成仍需 Nuke（逐帧 Roto/Paint、跟踪、抠像工具链、Deep 合成、时间类节点在 COP 中缺失或很初级）。</p>
+
+</article>
+<nav class="pn"><a href="origin-precision.html"><span>← 52</span>离原点精度：现象与自测</a><a class="n" href="solaris-flatten.html"><span>54 →</span>Solaris：Flatten 放在哪，Graft Branches 的 kind</a></nav>
+</main>
+
+</body>
+</html>

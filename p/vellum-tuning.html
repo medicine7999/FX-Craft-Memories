@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vellum 调参对号、诊断与核对 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#constraint">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="vellum-usage.html" aria-label="上一篇">←</a><a href="flipbook.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>45</b>　约束与破碎技巧　·　技巧</div><h1>Vellum 调参对号、诊断与核对</h1></div>
+<article>
+<h2 id="现象与对策">现象与对策</h2>
+<p>XPBD 每个子步先按速度和外力自由预测，再逐条约束把点拽回，最后由位置差反推速度。调参现象按这个过程对号：</p>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>现象</th>
+<th>原因</th>
+<th>对策</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>布太弹、拉得太长</td>
+<td>拽回不够</td>
+<td>加 <code>Constraint Iterations</code>，更有效的是加 substeps：每步跑得少，需要拽回的距离就小</td>
+</tr>
+<tr class="even">
+<td>长链、大 mesh 收敛慢</td>
+<td>误差逐条修正，从一端传到另一端需要很多轮</td>
+<td><code>Smoothing Iterations</code> 把残差扩散开</td>
+</tr>
+<tr class="odd">
+<td>stiffness 调很高仍不够硬</td>
+<td>不是 stiffness 的问题，是迭代或子步没跑够；stiffness 只决定最终目标，能否达到看迭代次数和 substeps</td>
+<td>加 substeps / iterations</td>
+</tr>
+<tr class="even">
+<td>多个约束互相打架而抖动（如 stretch 与 pin 冲突）</td>
+<td>逐条修正在冲突约束之间来回拉扯</td>
+<td>检查约束设置本身，加迭代通常没用</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="svgf">
+<svg viewBox="0 0 720 260" role="img" aria-label="4×4 布的约束图：修正需要传递的跳数，以及冲突约束的来回拉扯" style="width:100%;height:auto">
+<defs><marker id="vg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--hbd)"/></marker></defs> <line x1="60" y1="30" x2="104" y2="30" stroke="var(--rule)"/> <line x1="60" y1="30" x2="60" y2="74" stroke="var(--rule)"/> <line x1="60" y1="74" x2="104" y2="74" stroke="var(--rule)"/> <line x1="60" y1="74" x2="60" y2="118" stroke="var(--rule)"/> <line x1="60" y1="118" x2="104" y2="118" stroke="var(--rule)"/> <line x1="60" y1="118" x2="60" y2="162" stroke="var(--rule)"/> <line x1="60" y1="162" x2="104" y2="162" stroke="var(--rule)"/> <line x1="104" y1="30" x2="148" y2="30" stroke="var(--rule)"/> <line x1="104" y1="30" x2="104" y2="74" stroke="var(--rule)"/> <line x1="104" y1="74" x2="148" y2="74" stroke="var(--rule)"/> <line x1="104" y1="74" x2="104" y2="118" stroke="var(--rule)"/> <line x1="104" y1="118" x2="148" y2="118" stroke="var(--rule)"/> <line x1="104" y1="118" x2="104" y2="162" stroke="var(--rule)"/> <line x1="104" y1="162" x2="148" y2="162" stroke="var(--rule)"/> <line x1="148" y1="30" x2="192" y2="30" stroke="var(--rule)"/> <line x1="148" y1="30" x2="148" y2="74" stroke="var(--rule)"/> <line x1="148" y1="74" x2="192" y2="74" stroke="var(--rule)"/> <line x1="148" y1="74" x2="148" y2="118" stroke="var(--rule)"/> <line x1="148" y1="118" x2="192" y2="118" stroke="var(--rule)"/> <line x1="148" y1="118" x2="148" y2="162" stroke="var(--rule)"/> <line x1="148" y1="162" x2="192" y2="162" stroke="var(--rule)"/> <line x1="192" y1="30" x2="192" y2="74" stroke="var(--rule)"/> <line x1="192" y1="74" x2="192" y2="118" stroke="var(--rule)"/> <line x1="192" y1="118" x2="192" y2="162" stroke="var(--rule)"/> <rect x="55" y="25" width="10" height="10" fill="var(--acc)"/> <text x="66.0" y="24.0" font-size="10" fill="var(--mute)" text-anchor="start" >0</text> <rect x="55" y="69" width="10" height="10" fill="var(--acc)"/> <text x="66.0" y="68.0" font-size="10" fill="var(--mute)" text-anchor="start" >0</text> <rect x="55" y="113" width="10" height="10" fill="var(--acc)"/> <text x="66.0" y="112.0" font-size="10" fill="var(--mute)" text-anchor="start" >0</text> <rect x="55" y="157" width="10" height="10" fill="var(--acc)"/> <text x="66.0" y="156.0" font-size="10" fill="var(--mute)" text-anchor="start" >0</text> <circle cx="104" cy="30" r="4" fill="var(--ink)"/> <text x="110.0" y="24.0" font-size="10" fill="var(--mute)" text-anchor="start" >1</text> <circle cx="104" cy="74" r="4" fill="var(--ink)"/> <text x="110.0" y="68.0" font-size="10" fill="var(--mute)" text-anchor="start" >1</text> <circle cx="104" cy="118" r="4" fill="var(--ink)"/> <text x="110.0" y="112.0" font-size="10" fill="var(--mute)" text-anchor="start" >1</text> <circle cx="104" cy="162" r="4" fill="var(--ink)"/> <text x="110.0" y="156.0" font-size="10" fill="var(--mute)" text-anchor="start" >1</text> <circle cx="148" cy="30" r="4" fill="var(--ink)"/> <text x="154.0" y="24.0" font-size="10" fill="var(--mute)" text-anchor="start" >2</text> <circle cx="148" cy="74" r="4" fill="var(--ink)"/> <text x="154.0" y="68.0" font-size="10" fill="var(--mute)" text-anchor="start" >2</text> <circle cx="148" cy="118" r="4" fill="var(--ink)"/> <text x="154.0" y="112.0" font-size="10" fill="var(--mute)" text-anchor="start" >2</text> <circle cx="148" cy="162" r="4" fill="var(--ink)"/> <text x="154.0" y="156.0" font-size="10" fill="var(--mute)" text-anchor="start" >2</text> <circle cx="192" cy="30" r="4" fill="var(--ink)"/> <text x="198.0" y="24.0" font-size="10" fill="var(--mute)" text-anchor="start" >3</text> <circle cx="192" cy="74" r="4" fill="var(--ink)"/> <text x="198.0" y="68.0" font-size="10" fill="var(--mute)" text-anchor="start" >3</text> <circle cx="192" cy="118" r="4" fill="var(--ink)"/> <text x="198.0" y="112.0" font-size="10" fill="var(--mute)" text-anchor="start" >3</text> <circle cx="192" cy="162" r="4" fill="var(--ink)"/> <text x="198.0" y="156.0" font-size="10" fill="var(--mute)" text-anchor="start" >3</text> <circle cx="210" cy="176" r="4" fill="none" stroke="var(--hbd)" stroke-dasharray="2 2"/> <line x1="192" y1="162" x2="206" y2="173" stroke="var(--hbd)" stroke-dasharray="2 2"/> <text x="126.0" y="206.0" font-size="11.5" fill="var(--ink)" text-anchor="middle" >方块为 pin 点，数字为到 pin 的跳数</text> <text x="126.0" y="224.0" font-size="11" fill="var(--hbd)" text-anchor="middle" >迭代少时最远角点被拉长（虚线）</text> <line x1="440" y1="110" x2="580" y2="110" stroke="var(--rule)" stroke-width="2"/> <circle cx="440" cy="110" r="5" fill="var(--ink)"/><circle cx="580" cy="110" r="5" fill="var(--ink)"/> <rect x="635" y="105" width="10" height="10" fill="none" stroke="var(--acc)"/><text x="640.0" y="96.0" font-size="11" fill="var(--acc)" text-anchor="middle" >错误的 pin 目标</text> <line x1="584" y1="98" x2="626" y2="98" stroke="var(--hbd)" stroke-width="1.6" marker-end="url(#vg)"/> <line x1="576" y1="124" x2="534" y2="124" stroke="var(--hbd)" stroke-width="1.6" marker-end="url(#vg)"/> <text x="510.0" y="150.0" font-size="11.5" fill="var(--ink)" text-anchor="middle" >stretch 往回拉，pin 往外拉</text> <text x="510.0" y="168.0" font-size="11" fill="var(--mute)" text-anchor="middle" >逐条修正来回拉扯 → 抖动，加迭代无用</text>
+</svg>
+<figcaption>
+左：修正从 pin 列传到最远角点要跨 3 跳；右：两条约束目标冲突时的来回拉扯。
+</figcaption>
+</figure>
+<h2 id="诊断图结构问题还是约束定义问题">诊断：图结构问题还是约束定义问题</h2>
+<p>先把迭代次数或子步数调得很高：</p>
+<ul>
+<li>问题随之明显减轻或消失（太软、太长、下沉、顺序偏差）：约束图结构问题。从直径、度数、环、边权的角度改约束拓扑，或加长程附着约束、加子步。</li>
+<li>迭代再多也不变（穿透、翻转、弯曲形态不对、摩擦感不对）：约束定义或几何问题。改约束定义、碰撞参数或模型几何。</li>
+</ul>
+<h2 id="验证碰撞检测频率只改-substeps-与只改-iterations">验证碰撞检测频率：只改 substeps 与只改 iterations</h2>
+<p>很多 XPBD 实现在每个子步开头检测一次碰撞，得到接触集后在多次迭代里反复投影同一批接触。若 Vellum 也如此，加 substeps 会重新检测、捕捉新接触，加 iterations 只是把已有接触解得更准。Vellum 内部在哪个粒度重检测、自碰撞是否包含边对边，随版本有调整。验证方法：开 Vellum 碰撞可视化；固定其余参数，分别只加 substeps、只加 iterations，比较穿插变化，反推检测频率。</p>
+<h2 id="核对约束图元的底层-type">核对约束图元的底层 type</h2>
+<p>在约束几何上加 <code>Attribute Wrangle</code>（Detail 模式）打印所有出现过的 type，再把 <code>Vellum Constraints SOP</code> 的 <code>Constraint Type</code> 菜单逐个切换对照，就能看到每个菜单项生成了哪几种底层类型：</p>
+<pre class="c"><code>// Detail 模式，跑在 Vellum Constraints 的约束输出上
+string types[] = uniquevals(0, &quot;prim&quot;, &quot;type&quot;);
+printf(&quot;%s\n&quot;, types);</code></pre>
+<h2 id="一对点距离约束的-xpbd-更新vex">一对点距离约束的 XPBD 更新（VEX）</h2>
+<pre class="c"><code>vector d = p1 - p0;
+float len = length(d);
+vector n = d / len;                       // 修正方向
+float C = len - rest;                     // 约束误差
+float w0 = 1.0/m0, w1 = 1.0/m1;           // 质量倒数，pin 住为 0
+float alpha_t = compliance / (dt*dt);
+float dlambda = (-C - alpha_t*lambda) / (w0 + w1 + alpha_t);
+lambda += dlambda;                        // 约束力度系数累加
+p0 -= w0 * dlambda * n;
+p1 += w1 * dlambda * n;</code></pre>
+<p>质量小的点移得多，pin 住的点逆质量为 0、完全不动；compliance 为 0 时一次修正到位，有 compliance 时只修正一部分，剩下的差距就是弹性。</p>
+<h2 id="在-pop-wrangle-里自写投影的限制">在 POP Wrangle 里自写投影的限制</h2>
+<p>POP 没有通用约束系统，可以在 <code>POP Wrangle</code> 里用 <code>pcfind</code> 找邻居、按距离误差算位置修正，但：</p>
+<ul>
+<li>wrangle 按点并行，只能写成冻结旧态、归并修正式迭代（各点累加修正量再平均），做不了即时回写式约束迭代，收敛更慢。</li>
+<li>改了 position 必须同步 velocity = (position − 上一位置) / dt，否则 POP 下一步积分会和修正打架。</li>
+<li>做到最后就是在重造 Vellum，性能和稳定性都不如它。需求里出现固定的点对关系（绳、链、粘连成团、按应力断裂）就直接用 Vellum；Vellum 约束可完全独立于碰撞，只建约束网络、关掉碰撞，当纯约束求解器用。</li>
+</ul>
+
+</article>
+<nav class="pn"><a href="vellum-usage.html"><span>← 44</span>Vellum 约束的场景用法与组合</a><a class="n" href="flipbook.html"><span>46 →</span>拍屏流程</a></nav>
+</main>
+
+</body>
+</html>

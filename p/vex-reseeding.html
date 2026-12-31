@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VEX 三个 wrangle 复现 reseeding（待验证） · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#fluidtip">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="flip-resolution.html" aria-label="上一篇">←</a><a href="pyro-res-retune.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>31</b>　流体与气体技巧　·　技巧</div><h1>VEX 三个 wrangle 复现 reseeding（待验证）</h1></div>
+<article>
+<p class="pend">
+待验证：这三个 wrangle 是按步骤写出的做法，还没在 Houdini 里跑过。跑通前不要当成可用结果，跑完后与 <code>FLIP Solver</code> 自带 reseeding 对比粒子分布。
+</p>
+<p>reseeding 对邻域结构只要求「给定体素，拿到落在这个体素里的粒子」。VEX 的 <code>findattribvalcount()</code> / <code>findattribval()</code> 内部为属性值建查找表，把体素坐标编码成整数键即可当作无冲突的哈希表用。格子必须取体素尺寸并与 surface 场对齐（同一 origin、同一 voxel size），循环由 surface 场的窄带体素驱动。</p>
+<figure class="svgf">
+<svg viewBox="0 0 720 320" role="img" aria-label="窄带体素内按线性键补点和删点的二维示意" style="width:100%;height:auto">
+<rect x="30" y="20" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="71.0" y="31.0" font-size="9" fill="var(--faint)" text-anchor="end" >0</text> <rect x="30" y="64" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="71.0" y="75.0" font-size="9" fill="var(--faint)" text-anchor="end" >6</text> <rect x="30" y="108" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="71.0" y="119.0" font-size="9" fill="var(--faint)" text-anchor="end" >12</text> <rect x="30" y="152" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="71.0" y="163.0" font-size="9" fill="var(--faint)" text-anchor="end" >18</text> <circle cx="63.7" cy="187.4" r="2.4" fill="var(--ink)"/> <circle cx="61.0" cy="177.3" r="2.4" fill="var(--ink)"/> <circle cx="63.4" cy="170.7" r="2.4" fill="var(--ink)"/> <circle cx="61.7" cy="177.9" r="2.4" fill="var(--ink)"/> <rect x="30" y="196" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="71.0" y="207.0" font-size="9" fill="var(--faint)" text-anchor="end" >24</text> <circle cx="55.6" cy="214.7" r="2.4" fill="var(--ink)"/> <circle cx="50.3" cy="213.5" r="2.4" fill="var(--ink)"/> <circle cx="53.2" cy="232.3" r="2.4" fill="var(--ink)"/> <circle cx="56.3" cy="224.9" r="2.4" fill="var(--ink)"/> <rect x="30" y="240" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="71.0" y="251.0" font-size="9" fill="var(--faint)" text-anchor="end" >30</text> <circle cx="48.7" cy="265.3" r="2.4" fill="var(--ink)"/> <circle cx="59.6" cy="270.3" r="2.4" fill="var(--ink)"/> <circle cx="55.9" cy="274.8" r="2.4" fill="var(--ink)"/> <circle cx="38.0" cy="254.9" r="2.4" fill="var(--ink)"/> <rect x="74" y="20" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="115.0" y="31.0" font-size="9" fill="var(--faint)" text-anchor="end" >1</text> <rect x="74" y="64" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="115.0" y="75.0" font-size="9" fill="var(--faint)" text-anchor="end" >7</text> <rect x="74" y="108" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="115.0" y="119.0" font-size="9" fill="var(--faint)" text-anchor="end" >13</text> <rect x="74" y="152" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="115.0" y="163.0" font-size="9" fill="var(--faint)" text-anchor="end" >19</text> <circle cx="99.2" cy="185.5" r="2.4" fill="var(--ink)"/> <circle cx="90.4" cy="180.8" r="2.4" fill="var(--ink)"/> <circle cx="86.3" cy="171.8" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <circle cx="89.4" cy="166.1" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <rect x="74" y="196" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="115.0" y="207.0" font-size="9" fill="var(--faint)" text-anchor="end" >25</text> <circle cx="94.6" cy="217.0" r="2.4" fill="var(--ink)"/> <circle cx="111.9" cy="234.9" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <circle cx="106.9" cy="227.7" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <circle cx="90.1" cy="215.7" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <rect x="74" y="240" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="115.0" y="251.0" font-size="9" fill="var(--faint)" text-anchor="end" >31</text> <circle cx="89.2" cy="255.8" r="2.4" fill="var(--ink)"/> <circle cx="104.5" cy="264.0" r="2.4" fill="var(--ink)"/> <circle cx="107.1" cy="263.7" r="2.4" fill="var(--ink)"/> <circle cx="110.7" cy="275.2" r="2.4" fill="var(--ink)"/> <rect x="118" y="20" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="159.0" y="31.0" font-size="9" fill="var(--faint)" text-anchor="end" >2</text> <rect x="118" y="64" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="159.0" y="75.0" font-size="9" fill="var(--faint)" text-anchor="end" >8</text> <rect x="118" y="108" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="159.0" y="119.0" font-size="9" fill="var(--faint)" text-anchor="end" >14</text> <rect x="118" y="152" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="159.0" y="163.0" font-size="9" fill="var(--faint)" text-anchor="end" >20</text> <circle cx="130.8" cy="189.2" r="2.4" fill="var(--ink)"/> <circle cx="125.7" cy="175.4" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <circle cx="146.7" cy="176.5" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <circle cx="142.1" cy="171.0" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <rect x="118" y="196" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="159.0" y="207.0" font-size="9" fill="var(--faint)" text-anchor="end" >26</text> <circle cx="132.6" cy="212.2" r="2.4" fill="var(--ink)"/> <circle cx="134.6" cy="234.1" r="2.4" fill="var(--ink)"/> <circle cx="148.3" cy="212.9" r="2.4" fill="var(--ink)"/> <circle cx="131.9" cy="212.5" r="2.4" fill="var(--ink)"/> <path d="M122.91658889411445,226.92553779609935L128.91658889411445,232.92553779609935M122.91658889411445,232.92553779609935L128.91658889411445,226.92553779609935" stroke="var(--hbd)" stroke-width="1.4"/> <path d="M126.68570010234771,220.98237854025987L132.6857001023477,226.98237854025987M126.68570010234771,226.98237854025987L132.6857001023477,220.98237854025987" stroke="var(--hbd)" stroke-width="1.4"/> <path d="M135.3175960800327,211.76711038225915L141.3175960800327,217.76711038225915M135.3175960800327,217.76711038225915L141.3175960800327,211.76711038225915" stroke="var(--hbd)" stroke-width="1.4"/> <rect x="118" y="240" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="159.0" y="251.0" font-size="9" fill="var(--faint)" text-anchor="end" >32</text> <circle cx="147.4" cy="257.3" r="2.4" fill="var(--ink)"/> <circle cx="144.6" cy="256.9" r="2.4" fill="var(--ink)"/> <circle cx="137.5" cy="259.3" r="2.4" fill="var(--ink)"/> <circle cx="132.6" cy="278.3" r="2.4" fill="var(--ink)"/> <rect x="162" y="20" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="203.0" y="31.0" font-size="9" fill="var(--faint)" text-anchor="end" >3</text> <rect x="162" y="64" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="203.0" y="75.0" font-size="9" fill="var(--faint)" text-anchor="end" >9</text> <rect x="162" y="108" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="203.0" y="119.0" font-size="9" fill="var(--faint)" text-anchor="end" >15</text> <rect x="162" y="152" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="203.0" y="163.0" font-size="9" fill="var(--faint)" text-anchor="end" >21</text> <circle cx="177.7" cy="188.1" r="2.4" fill="var(--ink)"/> <circle cx="174.7" cy="175.9" r="2.4" fill="var(--ink)"/> <circle cx="195.3" cy="182.0" r="2.4" fill="var(--ink)"/> <circle cx="171.2" cy="190.7" r="2.4" fill="var(--ink)"/> <path d="M171.82378779448072,169.4569389465405L177.82378779448072,175.4569389465405M171.82378779448072,175.4569389465405L177.82378779448072,169.4569389465405" stroke="var(--hbd)" stroke-width="1.4"/> <path d="M189.72607007273035,171.22388563869325L195.72607007273035,177.22388563869325M189.72607007273035,177.22388563869325L195.72607007273035,171.22388563869325" stroke="var(--hbd)" stroke-width="1.4"/> <rect x="162" y="196" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="203.0" y="207.0" font-size="9" fill="var(--faint)" text-anchor="end" >27</text> <circle cx="177.5" cy="211.8" r="2.4" fill="var(--ink)"/> <circle cx="170.9" cy="224.6" r="2.4" fill="var(--ink)"/> <circle cx="175.8" cy="225.0" r="2.4" fill="var(--ink)"/> <circle cx="179.9" cy="221.3" r="2.4" fill="var(--ink)"/> <rect x="162" y="240" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="203.0" y="251.0" font-size="9" fill="var(--faint)" text-anchor="end" >33</text> <circle cx="198.7" cy="266.1" r="2.4" fill="var(--ink)"/> <circle cx="186.4" cy="275.7" r="2.4" fill="var(--ink)"/> <circle cx="173.9" cy="257.9" r="2.4" fill="var(--ink)"/> <circle cx="197.1" cy="274.4" r="2.4" fill="var(--ink)"/> <rect x="206" y="20" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="247.0" y="31.0" font-size="9" fill="var(--faint)" text-anchor="end" >4</text> <rect x="206" y="64" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="247.0" y="75.0" font-size="9" fill="var(--faint)" text-anchor="end" >10</text> <rect x="206" y="108" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="247.0" y="119.0" font-size="9" fill="var(--faint)" text-anchor="end" >16</text> <circle cx="235.2" cy="126.0" r="2.4" fill="var(--ink)"/> <circle cx="232.1" cy="135.8" r="2.4" fill="var(--ink)"/> <circle cx="234.0" cy="131.7" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <circle cx="227.4" cy="124.0" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <rect x="206" y="152" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="247.0" y="163.0" font-size="9" fill="var(--faint)" text-anchor="end" >22</text> <circle cx="215.3" cy="167.0" r="2.4" fill="var(--ink)"/> <circle cx="242.8" cy="172.0" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <circle cx="234.5" cy="172.4" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <circle cx="238.4" cy="180.9" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <rect x="206" y="196" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="247.0" y="207.0" font-size="9" fill="var(--faint)" text-anchor="end" >28</text> <circle cx="221.4" cy="214.4" r="2.4" fill="var(--ink)"/> <circle cx="235.1" cy="211.7" r="2.4" fill="var(--ink)"/> <circle cx="219.3" cy="224.0" r="2.4" fill="var(--ink)"/> <circle cx="239.3" cy="225.4" r="2.4" fill="var(--ink)"/> <rect x="206" y="240" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="247.0" y="251.0" font-size="9" fill="var(--faint)" text-anchor="end" >34</text> <circle cx="221.0" cy="276.9" r="2.4" fill="var(--ink)"/> <circle cx="218.5" cy="254.4" r="2.4" fill="var(--ink)"/> <circle cx="220.6" cy="265.1" r="2.4" fill="var(--ink)"/> <circle cx="213.9" cy="258.4" r="2.4" fill="var(--ink)"/> <rect x="250" y="20" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="291.0" y="31.0" font-size="9" fill="var(--faint)" text-anchor="end" >5</text> <rect x="250" y="64" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="291.0" y="75.0" font-size="9" fill="var(--faint)" text-anchor="end" >11</text> <rect x="250" y="108" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="291.0" y="119.0" font-size="9" fill="var(--faint)" text-anchor="end" >17</text> <circle cx="273.0" cy="146.3" r="2.4" fill="var(--ink)"/> <circle cx="259.0" cy="125.5" r="2.4" fill="var(--ink)"/> <circle cx="270.4" cy="130.3" r="2.4" fill="var(--ink)"/> <circle cx="279.5" cy="135.0" r="2.4" fill="var(--ink)"/> <rect x="250" y="152" width="44" height="44" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="291.0" y="163.0" font-size="9" fill="var(--faint)" text-anchor="end" >23</text> <circle cx="274.9" cy="189.1" r="2.4" fill="var(--ink)"/> <circle cx="271.2" cy="174.9" r="2.4" fill="var(--ink)"/> <circle cx="266.0" cy="166.8" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <circle cx="275.1" cy="167.9" r="2.6" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <rect x="250" y="196" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="291.0" y="207.0" font-size="9" fill="var(--faint)" text-anchor="end" >29</text> <circle cx="258.2" cy="217.8" r="2.4" fill="var(--ink)"/> <circle cx="260.4" cy="211.8" r="2.4" fill="var(--ink)"/> <circle cx="270.5" cy="219.2" r="2.4" fill="var(--ink)"/> <circle cx="257.4" cy="233.4" r="2.4" fill="var(--ink)"/> <rect x="250" y="240" width="44" height="44" fill="none" fill-opacity=".15" stroke="var(--rule)"/> <text x="291.0" y="251.0" font-size="9" fill="var(--faint)" text-anchor="end" >35</text> <circle cx="279.6" cy="257.2" r="2.4" fill="var(--ink)"/> <circle cx="286.8" cy="262.5" r="2.4" fill="var(--ink)"/> <circle cx="258.7" cy="265.8" r="2.4" fill="var(--ink)"/> <circle cx="258.5" cy="275.4" r="2.4" fill="var(--ink)"/> <polyline points="30.0,134.4 34.4,136.4 38.8,138.3 43.2,140.3 47.6,142.2 52.0,144.0 56.4,145.7 60.8,147.4 65.2,148.9 69.6,150.3 74.0,151.6 78.4,152.8 82.8,153.8 87.2,154.7 91.6,155.3 96.0,155.9 100.4,156.2 104.8,156.4 109.2,156.4 113.6,156.2 118.0,155.8 122.4,155.3 126.8,154.6 131.2,153.7 135.6,152.7 140.0,151.5 144.4,150.2 148.8,148.8 153.2,147.2 157.6,145.6 162.0,143.8 166.4,142.0 170.8,140.1 175.2,138.2 179.6,136.2 184.0,134.2 188.4,132.2 192.8,130.3 197.2,128.4 201.6,126.5 206.0,124.7 210.4,122.9 214.8,121.3 219.2,119.8 223.6,118.3 228.0,117.1 232.4,115.9 236.8,114.9 241.2,114.1 245.6,113.4 250.0,112.9 254.4,112.6 258.8,112.4 263.2,112.4 267.6,112.6 272.0,113.0 276.4,113.6 280.8,114.3 285.2,115.2 289.6,116.2 294.0,117.4" fill="none" stroke="var(--acc)" stroke-width="2"/> <line x1="330" y1="46" x2="350" y2="46" stroke="var(--acc)" stroke-width="2"/> <text x="360.0" y="50.0" font-size="12" fill="var(--ink)" text-anchor="start" >液面 SDF 零等值线</text> <rect x="330" y="68" width="20" height="14" fill="var(--hin)" fill-opacity=".15" stroke="var(--rule)"/> <text x="360.0" y="80.0" font-size="12" fill="var(--ink)" text-anchor="start" >窄带体素</text> <circle cx="340" cy="105" r="2.6" fill="var(--ink)"/> <text x="360.0" y="110.0" font-size="12" fill="var(--ink)" text-anchor="start" >现有粒子</text> <circle cx="340" cy="135" r="2.8" fill="none" stroke="var(--hfl)" stroke-width="1.4"/> <text x="360.0" y="140.0" font-size="12" fill="var(--ink)" text-anchor="start" >补进的点（少于 ppv）</text> <path d="M337,162L343,168M337,168L343,162" stroke="var(--hbd)" stroke-width="1.4"/> <text x="360.0" y="170.0" font-size="12" fill="var(--ink)" text-anchor="start" >删掉的点（排在 ppv 之后）</text> <text x="330.0" y="208.0" font-size="11" fill="var(--mute)" text-anchor="start" >格子右上角数字为线性键 i + j·resx</text> <text x="330.0" y="228.0" font-size="11" fill="var(--mute)" text-anchor="start" >目标 ppv = 4</text>
+</svg>
+<figcaption>
+二维示意：窄带内粒子少于目标数的格子补点，多于目标数的按序号删掉多余的点。
+</figcaption>
+</figure>
+<p>Wrangle 1（<code>Point Wrangle</code>，输入 0 为粒子，输入 1 为 surface 场）：算体素线性键。</p>
+<pre class="c"><code>vector idx = volumepostoindex(1, &quot;surface&quot;, v@P);
+vector res = volumeres(1, &quot;surface&quot;);
+int i = int(floor(idx.x)), j = int(floor(idx.y)), k = int(floor(idx.z));
+i@cellkey = i + j*int(res.x) + k*int(res.x)*int(res.y);</code></pre>
+<p>Wrangle 2（<code>Volume Wrangle</code>，跑在 surface 上，输入 1 为带 cellkey 的粒子）：筛窄带体素，统计本体素粒子数，不足则在体素内随机补点。</p>
+<pre class="c"><code>float band = chf(&quot;bandwidth&quot;);
+int ppv = chi(&quot;particles_per_voxel&quot;);
+float birth = chf(&quot;birth_threshold&quot;);
+if (abs(f@surface) &lt; band &amp;&amp; f@surface &lt; 0) {
+    int key = i@ix + i@iy*i@resx + i@iz*i@resx*i@resy;
+    int count = findattribvalcount(1, &quot;point&quot;, &quot;cellkey&quot;, key);
+    if (count &lt; ppv * birth) {
+        vector dx = volumeindextopos(0, &quot;surface&quot;, {1,1,1}) - volumeindextopos(0, &quot;surface&quot;, {0,0,0});
+        for (int n = count; n &lt; ppv; n++) {
+            vector jitter = rand(set(key, n, @Frame)) - 0.5;
+            addpoint(0, v@P + jitter * dx);   // v@P 为体素中心
+        }
+    }
+}</code></pre>
+<p>Wrangle 3（<code>Point Wrangle</code>，跑在粒子上）：过密体素按序号挑出多余的点删除。</p>
+<pre class="c"><code>int ppv = chi(&quot;particles_per_voxel&quot;);
+float death = chf(&quot;death_threshold&quot;);
+int key = i@cellkey;
+int count = findattribvalcount(0, &quot;point&quot;, &quot;cellkey&quot;, key);
+if (count &gt; ppv * death) {
+    for (int n = 0; n &lt; count; n++) {
+        if (findattribval(0, &quot;point&quot;, &quot;cellkey&quot;, key, n) == @ptnum) {
+            if (n &gt;= ppv) removepoint(0, @ptnum);   // 保留前 ppv 个
+            break;
+        }
+    }
+}</code></pre>
+<h2 id="注意">注意</h2>
+<ul>
+<li>键是体素坐标的线性编码，不取模，不存在哈希冲突，计数是精确的；分辨率乘积须在整数范围内。</li>
+<li>Wrangle 2 新增的点生成在 Volume 那一路几何里，需分出点并与原粒子合并；新点的 velocity 等属性从周围粒子或场插值得到。</li>
+<li>空体素查到 count = 0，直接补点，不需要特别处理。</li>
+<li>增删在 wrangle 内统一提交，与 HDK 里 ReseedingWrangler 先写缓冲、最后统一 apply 的做法一致。</li>
+</ul>
+
+</article>
+<nav class="pn"><a href="flip-resolution.html"><span>← 30</span>FLIP 精度由谁决定：两个验证小实验</a><a class="n" href="pyro-res-retune.html"><span>32 →</span>Pyro 改精度后的参数重调</a></nav>
+</main>
+
+</body>
+</html>

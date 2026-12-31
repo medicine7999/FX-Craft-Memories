@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vellum 约束的场景用法与组合 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#constraint">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="bullet-post-anim.html" aria-label="上一篇">←</a><a href="vellum-tuning.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>44</b>　约束与破碎技巧　·　技巧</div><h1>Vellum 约束的场景用法与组合</h1></div>
+<article>
+<h2 id="弯曲布的质感">弯曲：布的质感</h2>
+<p>布在拉伸方向接近不可伸长，距离约束一般开得很硬，能做的变形基本只剩不改变边长的弯折。拉伸约束只负责「不被拉长」，质感主要由弯曲刚度决定：</p>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>弯曲刚度</th>
+<th>表现</th>
+<th>材质</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>低</td>
+<td>贴着形体垂下，褶皱多而细</td>
+<td>丝绸、雪纺</td>
+</tr>
+<tr class="even">
+<td>中</td>
+<td>—</td>
+<td>普通棉布</td>
+</tr>
+<tr class="odd">
+<td>高</td>
+<td>褶皱少而粗，挂起来能撑出形状</td>
+<td>牛仔、皮革、帆布</td>
+</tr>
+</tbody>
+</table></div>
+<p>褶皱尺度大致与 (弯曲刚度 / 拉伸刚度)^(1/4) 成正比（薄板起皱关系 λ ~ (B/K)^(1/4)），弯曲刚度要差一个数量级，褶皱尺度才有明显变化。二面角弯曲的效果随 mesh 分辨率变化：同样刚度，mesh 越细看起来越软。先定分辨率，再调弯曲。</p>
+<p>弯曲约束的另外两种用法：</p>
+<ul>
+<li>改静止角：动画化 <code>Rest Angle Scale</code>，做叶子卷起、花瓣张开、纸张自己折叠、折纸。</li>
+<li>弯曲塑性：弯过阈值后静止角被改写为当前角度，折痕保留。揉皱的纸、压扁的易拉罐、撞凹的薄金属板、捏过的锡箔，都是「布 + 很高弯曲刚度 + 弯曲塑性」。只有高弯曲刚度、没有塑性，则是弹性薄板（塑料片、硬纸板），弯了会弹回。</li>
+</ul>
+<h2 id="一维物体string-与-hair">一维物体：String 与 Hair</h2>
+<ul>
+<li>String（3 点角度约束，无扭转）：绳子、电线、草叶、面条、链条的大致动态。比 Hair 便宜，多数绳索镜头看不出缺扭转。</li>
+<li>Hair（stretchshear + bendtwist，带朝向）：扭转可见或影响形态的场合，如头发、毛发引导线、带静止曲率的卷发、会打结或自缠绕的电话线、触手、藤蔓。扭转积累后释放成扭结，只有带朝向杆模型算得出来。</li>
+</ul>
+<h2 id="距离与三角形">距离与三角形</h2>
+<ul>
+<li>距离约束是布的拉伸、绳子、网、气球蒙皮的底子。布的压缩刚度要设低：真实的布受压不抵抗，立刻起皱。</li>
+<li><code>Triangle Stretch</code>（ARAP）：对三角形拓扑和朝向不敏感，可配合 materialuv 做经纬向各向异性，常用于服装（如牛仔布斜向易拉、经纬向拉不动，边距离约束很难做出）。</li>
+</ul>
+<h2 id="缝合粘连撕裂">缝合、粘连、撕裂</h2>
+<ul>
+<li>Stitch：衣片缝成服装、纽扣或配件挂到布上、闭合接缝。缝合边不需要几何相连，标准流程是把衣片摆在身体周围，再让 Stitch 拉到一起。</li>
+<li>Glue：本来分成好几块、需要粘在一起且可断开的场合，如一团碎块组成的软物体被撕开、黏稠物粘连再扯断。配合断裂阈值就是软体版破碎。</li>
+<li>撕布不用 Glue：给距离约束设断裂阈值，或用 Weld，缝合点受力过大时解开焊接即出现裂口。</li>
+</ul>
+<h2 id="体积">体积</h2>
+<ul>
+<li>Struts：没有四面体时给空心表面 mesh 撑出体积的便宜方法，相当于在内部插满支撑杆，被压瘪后能弹回。适合挤压玩具、角色身上快速的抖动、一般软体。</li>
+<li><code>Surface Struts</code>：连接若干跳之外的表面点，用于大尺度表面褶皱，如橡胶或厚皮肤受压时鼓起的大褶。</li>
+<li>Pressure：一切充气物体，如气球、充气城堡、安全气囊、充气床垫、皮球、靠垫、水气球。通常 Cloth + Pressure：布约束负责表面，压力负责体积；动画化 rest 体积或压力即充气、放气。</li>
+<li>四面体系列是真正的体积软体：<code>Tetrahedral Stretch</code> + <code>Preserve Volume</code> 做肉、脂肪、果冻、内脏，是最常用的软体方案；<code>Tetrahedral Volume</code> 一般作补充（只保体积，不含剪切和拉伸）；<code>Tetrahedral Fiber</code> 做肌肉，沿 <code>materialW</code> 方向动画化刚度，肌肉主动收缩鼓起。</li>
+<li><code>Shape Match</code>：让一整块尽量保持原形，适合需与布、颗粒、头发双向耦合但本身接近刚体的物体（掉进布堆的石头、在 Vellum 颗粒里滚的硬物），也适合便宜的果冻或橡胶效果。加塑性做永久凹陷（砸瘪的铁桶）。它在块内全局耦合，要做软的效果，刚度要开得比直觉低很多。</li>
+</ul>
+<h2 id="固定与附着">固定与附着</h2>
+<ul>
+<li>Pin：把布或头发钉在动画上，如腰部钉在角色上的裙子、旗杆一侧、窗帘挂钩、发根。约束形式的 Pin（有刚度）做软钉，钉住部分有跟随滞后；Permanent 和 Stopped 是硬钉。</li>
+<li><code>Attach to Geometry</code>：附着到会动、会变形的碰撞体上，如搭在肩上的披风、挂在杆上会滑动的窗帘、贴在皮肤上的衣物，或让东西粘到落地的表面。</li>
+</ul>
+<h2 id="常见组合">常见组合</h2>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>镜头</th>
+<th>组合</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>旗帜</td>
+<td>Cloth + Pin</td>
+</tr>
+<tr class="even">
+<td>气球</td>
+<td>Cloth + Pressure + Pin（绳子那头）</td>
+</tr>
+<tr class="odd">
+<td>撞瘪的金属</td>
+<td>Cloth + 高弯曲刚度 + 弯曲塑性</td>
+</tr>
+<tr class="even">
+<td>会撕的布</td>
+<td>Cloth + 断裂阈值或 Weld</td>
+</tr>
+<tr class="odd">
+<td>肌肉角色</td>
+<td><code>Tetrahedral Stretch</code> + <code>Tetrahedral Fiber</code> + Attach 到骨骼</td>
+</tr>
+<tr class="even">
+<td>衣服</td>
+<td><code>Triangle Stretch</code> + Bend + Stitch，再用 Attach 或 Pin 固定到角色</td>
+</tr>
+</tbody>
+</table></div>
+
+</article>
+<nav class="pn"><a href="bullet-post-anim.html"><span>← 43</span>Bullet 模拟后的动画后处理与 K 帧</a><a class="n" href="vellum-tuning.html"><span>45 →</span>Vellum 调参对号、诊断与核对</a></nav>
+</main>
+
+</body>
+</html>

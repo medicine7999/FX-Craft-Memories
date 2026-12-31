@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纯节点的压力投影教学网络 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#fluidtip">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="surface-extrapolation.html" aria-label="上一篇">←</a><a href="flip-resolution.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>29</b>　流体与气体技巧　·　技巧</div><h1>纯节点的压力投影教学网络</h1></div>
+<article>
+<p>用纯 SOP 节点把投影一步拆开，每一步可视。三个场放在同一网格上，先不考虑交错布局。投影求解在节点外看不到，而 <code>Gas Project Non Divergent</code> 做成整块 C++ 的原因是迭代几十到几百次、多重网格的递归层级随分辨率变化、稀疏拓扑难以在节点间保持；教学网络只用于理解和验证。</p>
+<figure class="svgf">
+<svg viewBox="0 0 720 210" role="img" aria-label="纯节点压力投影网络的六步与迭代次数对比" style="width:100%;height:auto">
+<defs><marker id="pn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--mute)"/></marker></defs> <rect x="6" y="14" width="104" height="36" fill="var(--plane)" stroke="var(--rule)"/><text x="58.0" y="37.0" font-size="12" fill="var(--ink)" text-anchor="middle" >vel</text> <line x1="112" y1="32" x2="123" y2="32" stroke="var(--mute)" marker-end="url(#pn)"/> <rect x="125" y="14" width="104" height="36" fill="var(--plane)" stroke="var(--rule)"/><text x="177.0" y="37.0" font-size="12" fill="var(--ink)" text-anchor="middle" >div</text> <line x1="231" y1="32" x2="242" y2="32" stroke="var(--mute)" marker-end="url(#pn)"/> <rect x="244" y="14" width="104" height="36" fill="var(--plane)" stroke="var(--acc)"/><text x="296.0" y="37.0" font-size="12" fill="var(--ink)" text-anchor="middle" >pressure 迭代</text> <line x1="350" y1="32" x2="361" y2="32" stroke="var(--mute)" marker-end="url(#pn)"/> <rect x="363" y="14" width="104" height="36" fill="var(--plane)" stroke="var(--rule)"/><text x="415.0" y="37.0" font-size="12" fill="var(--ink)" text-anchor="middle" >gradient</text> <line x1="469" y1="32" x2="480" y2="32" stroke="var(--mute)" marker-end="url(#pn)"/> <rect x="482" y="14" width="104" height="36" fill="var(--plane)" stroke="var(--rule)"/><text x="534.0" y="37.0" font-size="12" fill="var(--ink)" text-anchor="middle" >vel −= gradient</text> <line x1="588" y1="32" x2="599" y2="32" stroke="var(--mute)" marker-end="url(#pn)"/> <rect x="601" y="14" width="104" height="36" fill="var(--plane)" stroke="var(--rule)"/><text x="653.0" y="37.0" font-size="12" fill="var(--ink)" text-anchor="middle" >div ≈ 0 验证</text> <path d="M264,50 v14 h64 v-14" fill="none" stroke="var(--acc)" marker-end="url(#pn)"/><text x="296.0" y="78.0" font-size="10.5" fill="var(--acc)" text-anchor="middle" >Solver SOP 反馈</text> <rect x="140" y="96" width="180" height="96" fill="var(--plane)" stroke="var(--rule)"/> <ellipse cx="230" cy="144" rx="16" ry="8.0" fill="none" stroke="var(--hin)" stroke-opacity="0.85"/> <ellipse cx="230" cy="144" rx="32" ry="16.0" fill="none" stroke="var(--hin)" stroke-opacity="0.70"/> <circle cx="230" cy="144" r="3" fill="var(--hbd)"/> <text x="230.0" y="206.0" font-size="11.5" fill="var(--mute)" text-anchor="middle" >pressure 迭代 20 次</text> <rect x="400" y="96" width="180" height="96" fill="var(--plane)" stroke="var(--rule)"/> <ellipse cx="490" cy="144" rx="16" ry="8.0" fill="none" stroke="var(--hin)" stroke-opacity="0.85"/> <ellipse cx="490" cy="144" rx="32" ry="16.0" fill="none" stroke="var(--hin)" stroke-opacity="0.70"/> <ellipse cx="490" cy="144" rx="48" ry="24.0" fill="none" stroke="var(--hin)" stroke-opacity="0.55"/> <ellipse cx="490" cy="144" rx="64" ry="32.0" fill="none" stroke="var(--hin)" stroke-opacity="0.40"/> <ellipse cx="490" cy="144" rx="80" ry="40.0" fill="none" stroke="var(--hin)" stroke-opacity="0.25"/> <circle cx="490" cy="144" r="3" fill="var(--hbd)"/> <text x="490.0" y="206.0" font-size="11.5" fill="var(--mute)" text-anchor="middle" >pressure 迭代 200 次</text>
+</svg>
+<figcaption>
+上：教学网络的六步；下：同一切片的 pressure 等值线，迭代 20 次只在源附近成形，200 次已铺满全域。
+</figcaption>
+</figure>
+<ol type="1">
+<li><code>Volume Analysis</code>（或一个 <code>Volume Wrangle</code>）：从速度场 <code>vel</code> 算出散度 <code>div</code>。</li>
+<li><code>Solver SOP</code> 或 For-Each 反馈循环，内放一个 <code>Volume Wrangle</code>，做冻结旧态、归并修正式迭代（求解有源平衡方程 ∇²p = div）：</li>
+</ol>
+<pre class="c"><code>// pressure 冻结旧态式迭代: p = (6 邻居 p 之和 - h²·div) / 6
+float sum = 0;
+sum += volumeindex(0, &quot;pressure&quot;, @ix+1, @iy, @iz);
+sum += volumeindex(0, &quot;pressure&quot;, @ix-1, @iy, @iz);
+sum += volumeindex(0, &quot;pressure&quot;, @ix, @iy+1, @iz);
+sum += volumeindex(0, &quot;pressure&quot;, @ix, @iy-1, @iz);
+sum += volumeindex(0, &quot;pressure&quot;, @ix, @iy, @iz+1);
+sum += volumeindex(0, &quot;pressure&quot;, @ix, @iy, @iz-1);
+float h = volumevoxeldiameter(0, &quot;pressure&quot;) / sqrt(3);
+f@pressure = (sum - h*h * f@div) / 6.0;</code></pre>
+<ol start="3" type="1">
+<li><code>Volume Gradient</code>：算出 pressure 的梯度。</li>
+<li><code>Volume Wrangle</code>：<code>vel -= gradient</code>。</li>
+<li>再算一次散度，验证接近 0。</li>
+</ol>
+<p>把 <code>div</code> 和 <code>pressure</code> 显示出来观察收敛：迭代 20 次与 200 次差别非常明显，这一层直观说明了正式求解器为什么要用多重网格。这里 pressure 已把时间步和密度吸收进去，速度修正直接减梯度。</p>
+<h2 id="可做的对比实验">可做的对比实验</h2>
+<ul>
+<li>FLIP 工程中分别切换压力预条件的三档：MIC（修正不完全对称三角拆分，只能单线程）、对角预条件（多线程扩展好，迭代次数约为 MIC 的 6 倍）、AMG（迭代次数大幅减少、每次更贵，不支持 <code>Air Incompressibility</code> 和分布式模拟），对比每帧压力求解耗时。9950X 有 16 核，MIC 只用单线程，差距应很明显。开关位于 <code>Gas Project Non Divergent Variational</code> 的 <code>Use Multigrid Preconditioner</code>，<code>FLIP Solver</code> 2.0 的 Solver 页签有同一开关。</li>
+<li>确认 AMG 实现来源：在 Houdini 安装目录的 DLL 中搜 <code>hypre</code>、<code>BoomerAMG</code>、<code>amgcl</code> 字符串（尚未做）。</li>
+<li>COP 中用 <code>Solve Poisson Multigrid</code>（通用几何多重网格有源平衡求解，矩形区域）搭教学版投影，与 <code>Pyro Project Non-Divergent Electro Static</code> 对比同一速度场；改 Iterations 和 <code>Voxel Kernel Size</code>，看残余散度变化，直观比较「近似 + 迭代」与「精确求解」两条路线。COP 另有 <code>Flow Project Non-Divergent Multigrid</code>，用于二维向量场去散度。</li>
+</ul>
+
+</article>
+<nav class="pn"><a href="surface-extrapolation.html"><span>← 28</span>Surface Extrapolation 调参经验</a><a class="n" href="flip-resolution.html"><span>30 →</span>FLIP 精度由谁决定：两个验证小实验</a></nav>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帆船海洋工程 Ocean_SOPFLIP · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#water">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="beach-ramp.html" aria-label="上一篇">←</a><a href="rain-drops.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>05</b>　流体与水　·　工程项目</div><h1>帆船海洋工程 Ocean_SOPFLIP</h1></div>
+<article>
+<h2 id="参考工程拆解masters_ocean">参考工程拆解：Masters_Ocean</h2>
+<p>海洋 masterclass 的渲染版工程，Houdini 20.5.590 保存，950–1250 帧，24 fps。场景是一艘双帆船停在礁石海岸外的远洋上：大海面由 <code>Ocean Spectrum</code> 程序化生成，只在船周围约 120×130 m 内跑 <code>Guided FLIP</code>，另有泡沫、喷溅、白水、风场与帆布模拟。</p>
+<pre><code>Environment ─► 礁石：渲染模型 + 碰撞代理 + 碰撞 VDB
+Boat ───────► 船跟浪（Ship_Constraints）→ 碰撞 / VDB；帆布 Vellum + 桅杆 FEM + 缆绳 Wire
+Ocean ──────► 主浪谱 → 海面预览 / 渲染 / 程序化泡沫
+Secondaries ► 浪尖喷溅（Wedge 种子）→ 落回海面转泡沫
+Water Sims ─► Guided Ocean Layer FLIP → 白水
+Athmos ─────► 粗 Pyro 风场 → 吹 FLIP 水滴 / 喷溅 / 白水
+Render ─────► 转 mesh + 近处细浪叠加 + 水体内部体积 + Mantra</code></pre>
+<ul>
+<li>Environment：Heightfield → Noise → Erode → 转多边形 → VOP 沿法线用 turbnoise 位移 → 缓存 <code>rocksBaked</code>。碰撞单独一条链：PolyReduce 得 <code>OUT_Proxy_Geo</code>，<code>Extrude Volume</code> → VDB 得 <code>OUT_Collision_VDB</code>；VDB 体素大小用表达式链接到 <code>OCEAN_TANK/Land/divsize</code>，碰撞精度跟随 FLIP。</li>
+<li>船：外部缓存模型先做固定变换（rx −19.7°，下沉 1.25），再用 Retime 把 1–100 帧拉到 <span class="math inline"><em>F</em><em>S</em><em>T</em><em>A</em><em>R</em><em>T</em>–</span>FEND，即放慢 3 倍。帆：前后两面 Remesh + <code>Edge Fracture</code> 后进 <code>Vellum Cloth</code>，钉在桅杆动画上；桅杆做成四面体用 FEM；缆绳用 <code>Wire Solver</code>，以 <code>Wire Glue</code> 与桅杆粘接。</li>
+<li>Ocean：主浪谱 <code>oceanspectrum1</code> gridsize 600、res 12（4096²）、风速 20 m/s、风向 180°、chop 0.8、amp ×5、10 秒循环。<code>oceanfoam</code> 在浪尖发射泡沫源，<code>Randomize VOP</code> 用 turbnoise 聚团，另有礁石周围泡沫源 <code>ROCKS_FOAM_SRC</code>。</li>
+<li>Water Sims：<code>wavetank</code>（<code>Ocean Source</code>）120×65.7×130、粒子间距 0.1、gridscale 2、开 boundary layer，浪谱即主浪谱，FLIP 与远海连贯。FLIP 与船、礁石做静态碰撞；<code>popgroup1</code> 以 <code>@droplet &gt; 0</code> 挑出飞起的水滴，只对这部分做风场平流，水体本身不受风。白水 whitewatersource 从压缩缓存发射 → whitewatersolver（体素 0.1，emission 0.1，开 OpenCL），<code>@spray &gt; 0</code> 的粒子同样受风。预览时把 <code>OCEAN_TANK/guidedoceanlayer/particlesep</code> 调到 0.2–0.25，wavetank 与白水经表达式自动跟随。</li>
+<li>Render：<code>Fluid Compress</code> → 缓存 → <code>Particle Fluid Surface</code> → 与 sink 做 union → 重算 SDF；水体内部体积在 <code>guidedoceanlayer_fluidinterior</code>；6 个 <code>Mantra ROP</code>，材质为 classicshader 与 oceanvolume。</li>
+</ul>
+<p>两层白水：</p>
+<ul>
+<li>小范围层用 <code>Whitewater Solver</code>（<code>whitewater_source → whitewater_sim</code>，内部 <code>whitewaterobject</code> + <code>whitewatersolver::2.0</code>），只在 FLIP 水箱内工作，因为发射要用 FLIP 的表面 SDF 与速度场算曲率、加速度、涡度，离开 FLIP 无法使用；负责船头船尾、礁石附近的真实碰撞浪花。</li>
+<li>大范围层是自搭 POP，覆盖 1000×1000 m 渲染海面，不跑 FLIP，只由浪谱驱动。<code>ocean_surface/OceanFoam</code>：三路发射源（<code>Ocean Foam SOP</code> 的浪尖点、礁石周围散布的 200 万点、浪尖条纹），<code>SRC_WW</code> 每秒 50 万点；普通 <code>POP Solver</code> 挂两个 POP VOP（<code>Foam_Setup</code>、<code>preserve_foam</code>），粒子由读取浪谱烘焙海面速度 Volume 的 <code>POP Advect by Volumes</code> 驱动。<code>Ocean_Spray_Wedge/Cusp_Spray_DOP</code>：浪尖喷溅，<code>POP Solver</code> + 风场，<code>SprayToFoam</code> 落水转泡沫，随机种子绑在 <code>SPRAY_CACHE/Wedge_Value</code> 上做楔形测试。参考工程未见在水箱范围内挖掉大范围层（<code>OceanFoamArea</code> 有一步按 Volume 阈值删点，用途未确认），两层在水箱内可能重叠。</li>
+</ul>
+<p>参考工程的泡沫 POP VOP：</p>
+<ul>
+<li><code>Foam_Setup</code>：每步用海面 SDF 梯度把粒子贴回海面；<code>pcfind</code> 找邻近泡沫点，生成 STREAMS（条纹）与 CELLS（网纹）两种指向邻居的聚拢力，按 age/life 用 ramp 混合，越老越网纹化。</li>
+<li><code>preserve_foam</code>：<code>pcfind</code> 数邻居估计泡沫密度，密处老化慢、稀处老化快，形成越聚越久。</li>
+<li><code>SprayToFoam</code>：海面 SDF &lt; 0.1 时把粒子投影回海面，velocity 与 life 每步乘 0.97，标记 <code>inWater</code>。喷溅源先用 SDF &lt; 0 删除礁石内部的点（<code>RemovePoints</code>）。</li>
+</ul>
+<p>风场：divsize 2 的粗 Pyro，碰撞体为船、礁石与水面，缓存 <code>WindField</code>，只取 velocity，供 <code>droplet &gt; 0</code> 的 FLIP 水滴组、喷溅、白水三处的 <code>POP Advect by Volumes</code> 共用，水体本身不受风。</p>
+<p>近处碎浪：FLIP 转 mesh 后再叠一层独立小浪谱（gridsize 50，风速 3）做一次 <code>Ocean Evaluate</code>；用 <code>bounds</code> 属性（0/1 做 <code>Attribute Transfer</code> 再模糊）区分水箱边缘，与远海融合。</p>
+<p>船跟浪（<code>Ship_Constraints</code>）：</p>
+<ol type="1">
+<li>200 m 平面 mesh（128×128）用同一份浪谱 <code>Ocean Evaluate</code>，模糊后算 normal。</li>
+<li>船位处放半径 3 的球挑出附近点，Pack 成一个点，<code>Attribute Transfer</code> 从 mesh 取 normal。</li>
+<li>进 CHOP：钟形核滤波（<code>CHOP Filter</code>，宽度 2，选项名 Gaussian）加 Lag 0.82 去抖。</li>
+<li>回 SOP，<code>rot</code> VOP 用 Align（上方向对齐 normal）+ <code>Extract Transform</code> 求旋转。</li>
+<li>船的 object 用 <code>point()</code> 表达式读该点的 position 与 <code>rot</code> 作为位移和旋转。</li>
+</ol>
+<p>参考工程问题清单：</p>
+<ol type="1">
+<li>船的 <code>BALTIC_RENDER/tz</code> 表达式为 <code>point("../Ship_Constraints/rot/",0,"P",3)</code>，position 只有 0–2 三个分量，索引 3 越界，应为 2；当前船在 z 方向不跟随海面水平位移。</li>
+<li>6 个渲染 ROP 的相机都指向不存在的 <code>/obj/cam1</code>（场景只有 <code>Cam_0010</code> 到 <code>Cam_0050</code>）；<code>out/Ocean</code> 强制渲染的对象 <code>Ocean_Render</code> 不存在；场景无灯，<code>alights = *</code> 匹配为空。</li>
+<li><code>ocean_surface</code> 指定的材质 <code>/mat/oceansurface</code> 不存在，现有的是 <code>/mat/Spectrum_SURFACE</code>。</li>
+<li><code>python1</code>、<code>python2</code> 两个 <code>Python SOP</code> 用 psutil 打印内存，串在缓存链中间（<code>fluidcompress → python1 → compressed_cache</code>，白水源同理）；Houdini 的 Python 未装 psutil 时报错并卡死下游，应删除或 bypass。</li>
+<li>外部依赖（船模型与全部模拟缓存）不在文件内，缓存名写死为 <code>08_Masters_Render.*</code>，不随 hip 名变化。</li>
+<li><code>merge_spectra</code> 只有一个输入；<code>render_grid</code> 与喷溅侧 <code>particlefluidsurface1</code> 的输出悬空；所有 ROP 帧范围为 1080 单帧。</li>
+</ol>
+<h2 id="新工程ocean_sopflip.hiplchoudini-22.0.368">新工程：Ocean_SOPFLIP.hiplc（Houdini 22.0.368）</h2>
+<p>两条核心原则：</p>
+<ul>
+<li>只有一份海浪谱。FLIP 边界流、船的浮动、远海海面、泡沫的发射与贴面全部读 <code>OCEAN_SPECTRUM/OUT_SPECTRUM</code>，各层浪形天然对齐，不需要额外匹配。</li>
+<li>近处真算，远处程序化。只在船和礁石附近的水箱里跑 FLIP（那里需要真实碰撞与浪花），水箱外全部由浪谱直接求值，两者在水箱边缘交接。</li>
+</ul>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>模块</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TERRAIN</td>
+<td>Copernicus：分形噪声（terrain 模式）× 海岸坡度 ramp → <code>Mono to Heightfield</code> → <code>HeightField Strata</code> → <code>HeightField Erode</code>；400×400 m、1024²；海床 −22 m，岸边最高约 +50 m，岸线约 x = +15 m。输出渲染 mesh（约 100 万点）与降采样后向下挤出的闭合碰撞体（约 13 万点）</td>
+</tr>
+<tr class="even">
+<td><code>OCEAN_SPECTRUM</code></td>
+<td>200 m 长涌浪 + 25 m 细浪两层；另有 300 m 预览海面</td>
+</tr>
+<tr class="odd">
+<td>BOAT</td>
+<td>椭球船体 + 桅杆代理；船底 18×6 探测 mesh 在浪谱上求海面位置与法线，<code>compute_float_frame</code> 求平均位置与法线、<code>apply_float</code> 让船体起伏倾斜；航向、吃水、位置集中在 <code>BOAT_POSITION</code>；Trail 求速度供碰撞</td>
+</tr>
+<tr class="even">
+<td><code>OCEAN_FLIP</code></td>
+<td>按 <code>FLIP Configure Beach Tank</code> 预设：浪谱的 surface、vel、pressure 直接接 flipsolver 第 4 输入（<code>Boundary Flow</code>），压力边界；碰撞为裁到水箱附近的地形 + 带速度的船；<code>Fluid Compress</code> → <code>CACHE_FLIP</code> → 转 mesh；白水 <code>ww_source → ww_solver → CACHE_WHITEWATER → ww_postprocess</code>；粒子间距、水箱大小与中心、起始帧集中在 <code>CONTROLS</code>；<code>PREVIEW_TANK</code> 可作显示标志避免打开即解算</td>
+</tr>
+<tr class="odd">
+<td><code>OCEAN_FAR</code></td>
+<td>1.2 km 远海海面，挖掉 FLIP 水箱内部，四周与水箱重叠 2 m 遮缝（<code>cut_tank_hole</code>）</td>
+</tr>
+<tr class="even">
+<td><code>OCEAN_FOAM_FAR</code></td>
+<td>大范围泡沫与喷溅层（见下）</td>
+</tr>
+</tbody>
+</table></div>
+<p>FLIP 实测：水箱 100×30×60 m、粒子间距 0.35、约 130 万粒子、每帧约 1.3 s，粒子数稳定无流失。最终精度建议间距 0.15–0.2，粒子数约为现在的 5–12 倍。前 12 帧 FLIP 白水为 0 个粒子，原因（浪不够激烈或发射阈值偏高）未查明。</p>
+<p>SOP FLIP 节点组：<code>flipcontainer → flipboundary / flipcollide → flipsolver</code>，三条流为 Sources、Container、Collisions；白水 <code>whitewatersource::3.0 → whitewatersolver → whitewaterpostprocess</code>，转 mesh <code>particlefluidsurface::3.0</code>。<code>Ocean Source</code> 2.0 的 Initial 输出是带 <code>particles</code> 组的粒子，Maintain 输出含 <code>surface</code>、<code>vel</code>、<code>guiding_surface</code>、<code>guiding_sink</code>。</p>
+<p><code>Memory Allocation Error</code>：两次卡死都出在 <code>Flip Boundary</code> 读取 <code>Ocean Source</code> 的 Maintain 输出（<code>Ocean Source</code> 本身很轻，0.3 间距小水箱一次求值不到 1 s）。绕开方法是官方 <code>Beach Tank</code> 做法：浪谱的 surface、velocity、pressure 直接进 flipsolver 第 4 输入。flipsolver 也会直接从第 1 输入读取名为 <code>guidingsurface</code>、<code>vel</code>、<code>sink</code> 的 VDB 做引导海洋层。</p>
+<h2 id="大范围泡沫与喷溅层ocean_foam_far">大范围泡沫与喷溅层：OCEAN_FOAM_FAR</h2>
+<p>两个 SOP 级 <code>DOP Network</code>，原则是 wrangle 只负责算东西，积分交给 <code>POP Solver</code>：年龄累加与超龄删除交给 <code>POP Solver</code> 的 age/life，阻尼与漂移用 <code>POP Wind</code>，不在 <code>SOP Solver</code> 里手写积分。</p>
+<pre><code>FOAM_POPNET:  popsource → density_controls_life → cluster_forces → wind_drift (POP Wind) → stay_in_rest_plane → popsolver
+              出网络后 Ocean Evaluate 按 rest 位置贴到浪面
+SPRAY_POPNET: popsource → kill_landed → gravity (POP Force) → spray_wind (POP Wind) → mark_landed → popsolver</code></pre>
+<ul>
+<li><code>popsource</code> 每帧发射 <code>all_foam_sources</code> 的全部点，寿命取 CONTROLS 上的 <code>foamlife</code>；<code>POP Wind</code> 的空气阻力取 CONTROLS 上的 <code>drag</code>。</li>
+<li><code>density_controls_life</code> 按邻居密度调节老化速度，密处保留更久；<code>cluster_forces</code> 把条纹与网纹两种聚拢力累加到 force 上；<code>stay_in_rest_plane</code> 把粒子限制在未置换的 rest 平面。</li>
+<li>落水判断：在网络外用 <code>Ocean Evaluate</code> 预先生成一张 0.5 m 精度的海面 <code>height</code> 高度场，接 DOP 第 2 输入，<code>mark_landed</code> 直接 <code>volumesample</code>。落水点在当帧标记、送入泡沫层作为新发射源，下一帧由 <code>kill_landed</code> 删除。</li>
+<li>衔接：靠近 FLIP 水箱时泡沫与喷溅按 <code>tankblend</code>（6 m）淡出，完全在水箱内的点删除，避免与 FLIP 白水重叠。</li>
+<li>性能：POP 版每帧约 0.5 s；36 帧时泡沫约 25.7 万点、喷溅约 5000 点，每帧几十到一百多个喷溅落水转泡沫。此前 <code>SOP Solver</code> 手写积分版每帧约 2 s，泡沫 24 帧 17.6 万、48 帧 35 万点，按寿命 3–6 s 估计 100–150 帧后稳定在 60–70 万点；喷溅约 3000 点，每帧约 190 个落水。</li>
+<li>与参考工程的实现差别：参考工程用烘焙的海面速度 Volume 做平流；这里在 rest 平面解算再贴回浪面，省掉速度 Volume、泡沫必定贴面，但只有顺风漂移、没有随浪推移的平流；需要时在积分中加入海面水平速度。</li>
+</ul>
+<p>泡沫花纹的几种做法（这一层的 <code>pcfind</code> 聚拢、<code>Foam Pattern HDA</code> 的噪声刻纹、<code>CellForce II</code> 的栅格密度梯度）及对比放在 <a href="foam-overlay.html">海面泡沫：叠加贴图、模拟与程序三法</a>。用 <code>Foam Pattern</code> 替换这一层的方案：<code>in_spectrum → Ocean Foam（Solve）→ File Cache → Foam Pattern → 抠掉 FLIP 水箱 → 光栅化 VDB</code>；喷溅保留 <code>SPRAY_POPNET</code>（Solve 模式不接受外部发射源，落水点可单独套 <code>Foam Pattern</code> 后并入同一光栅化，或在远海省略）。体积材质不能用 <code>Karma Whitewater Material</code>（它面向点粒子），用 <code>Karma Pyro</code> / <code>Uniform Volume</code> 一类并接 density。400 m 范围的泡沫区体素建议 0.2–0.3 m，或只在相机附近用高精度。</p>
+<p>升级方向：</p>
+<ol type="1">
+<li><code>cluster_forces</code> 换成栅格密度梯度式聚集：粗细两层加饱和项，用 <code>Volume Rasterize Attributes</code> + <code>VDB Analysis</code> + 几个分开的 wrangle 自搭。</li>
+<li>加一层顺风方向的低频条纹噪声，取其散度作汇聚场推动泡沫，补上线性频谱海面缺失的顺风涡卷环流条带。</li>
+<li>远景泡沫光栅化成 density Volume 或贴图渲染，不直接渲染点。</li>
+</ol>
+<h2 id="solaris-与渲染">Solaris 与渲染</h2>
+<ul>
+<li>7 个 <code>SOP Import</code> 按类别分路径：<code>/world/terrain</code>、<code>/world/boat</code>、<code>/world/ocean/</code>（FLIP mesh 与远海）、<code>/world/fx/</code>（FLIP 白水、远海泡沫、喷溅）。相机经 <code>Scene Import</code> 导入 <code>/obj/CAM_PREVIEW</code>。</li>
+<li>材质按路径通配分配（<code>assign_materials</code>）：<code>/world/ocean/**</code> → water，<code>/world/terrain/**</code> → rock，<code>/world/boat/**</code> → boat，<code>/world/fx/**</code> → karmawhitewatermaterial。往这些路径下新增内容自动获得对应材质。</li>
+<li>灯光：<code>sky_dome</code> 淡蓝天光穹顶，<code>sun</code> 暖色平行光（俯角约 28°）。</li>
+<li><code>karma_render</code>：1920×1080，64 路径追踪采样，输出 <code>$HIP/render/Ocean_SOPFLIP.$F4.exr</code>，接 <code>OUT_RENDER</code>。</li>
+</ul>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>材质</th>
+<th>结构</th>
+<th>参数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>water</td>
+<td><code>Karma Material Builder</code> + <code>OpenPBR Surface</code></td>
+<td><code>base_weight</code> 0，粗糙度 0.02，IOR 1.33，透射权重 1，透射颜色 (0.62, 0.85, 0.86)，透射深度 4 m，透射散射 (0.02, 0.12, 0.13)</td>
+</tr>
+<tr class="even">
+<td>rock</td>
+<td><code>Karma Material Builder</code> + <code>OpenPBR Surface</code></td>
+<td><code>base_color</code> (0.30, 0.27, 0.23)，粗糙度 0.85</td>
+</tr>
+<tr class="odd">
+<td>boat</td>
+<td><code>Karma Material Builder</code> + <code>OpenPBR Surface</code></td>
+<td><code>base_color</code> (0.45, 0.36, 0.27)，粗糙度 0.5</td>
+</tr>
+<tr class="even">
+<td>karmawhitewatermaterial</td>
+<td><code>Karma Whitewater Material</code></td>
+<td>三类白水粒子共用</td>
+</tr>
+</tbody>
+</table></div>
+<p>Builder 内部带 <code>Material_Outputs_and_AOVs</code>、<code>mtlxdisplacement</code>、<code>material_properties</code>，把默认 <code>Standard Surface</code> 换成 OpenPBR 接回表面输出。LOP 的 <code>filecache1</code> 位于材质之前、只缓存几何，换材质无需重缓存。</p>
+<p>白水粒子统一半径：<code>OCEAN_FOAM_FAR/CONTROLS</code> 上一个参数 <code>White Water Render Radius</code>，默认 0.015 m；三路输出前各一个 wrangle（<code>uniform_render_radius_foam</code>、<code>uniform_render_radius_spray</code>、<code>OCEAN_FLIP/uniform_render_radius_whitewater</code>）把 particle scale 统一设为该值，导入后 <code>widths</code> 为 0.03。旧缓存中泡沫直径 0.62 m、白水直径 0.2 m，渲染为一颗颗白球。</p>
+<p>预览暴露的问题与处理方向：泡沫点过大成白球（统一半径）；FLIP mesh 与远海重叠 2 m，两层透射水叠出一圈方形色差（减小 <code>cut_tank_hole</code> 的 overlap，或在水箱边缘把 FLIP mesh 融合到远海高度）；穹顶光未贴天空，背景发灰（换 <code>Karma Sky Dome Light</code> 物理天空或给 <code>sky_dome</code> 指定 HDRI）。</p>
+<h2 id="缓存与上下文边界">缓存与上下文边界</h2>
+<p><code>/obj</code> 在此工程里只是装 SOP 网络的容器：各 geo 变换为默认值，只有 <code>CAM_PREVIEW</code> / <code>CAM_TARGET</code> 真正用到对象层。推荐结构：<code>/obj</code> 只装解算与几何，每条链末端接 <code>File Cache</code>（bgeo.sc）；<code>/stage</code> 的 <code>SOP Import</code> 只读这些缓存，LOP 层的 filecache 可省；相机改用 <code>/stage</code> 内的 <code>Camera LOP</code>。好处是解算与外观开发分离（调材质灯光不会触发解算）、缓存边界清楚、解算可独立成 hip 交给 PDG 或农场。</p>
+<h2 id="画面设计">画面设计</h2>
+<figure class="svgf">
+<svg viewBox="0 0 717 352" role="img" aria-label="2.39:1 俯拍构图示意：左上三分点小帆船，右侧三分之一赭石岩层悬崖，浪脊斜向右下" style="width:100%;height:auto">
+<defs><radialGradient id="vg" cx=".45" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialgradient><linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6e4" stop-opacity=".45"/><stop offset=".35" stop-color="#dfe6e4" stop-opacity="0"/></lineargradient><clipPath id="cc"><rect width="717" height="300"/></clippath></defs> <g clip-path="url(#cc)"> <rect width="717" height="300" fill="#56706f"/> <polyline points="0,-124 80,-85 160,-54 240,-28 320,5 400,45 480,83 560,113 640,140" fill="none" stroke="#a8b6b3" stroke-opacity="0.28" stroke-width="1.6"/> <polyline points="0,-86 80,-53 160,-27 240,3 320,42 400,82 480,114 560,140 640,172" fill="none" stroke="#a8b6b3" stroke-opacity="0.27" stroke-width="1.6"/> <polyline points="0,-40 80,-13 160,16 240,53 320,94 400,127 480,154 560,184 640,222" fill="none" stroke="#a8b6b3" stroke-opacity="0.49" stroke-width="2.2"/> <polyline points="0,-22 80,6 160,41 240,82 320,118 400,145 480,173 560,210 640,251" fill="none" stroke="#a8b6b3" stroke-opacity="0.41" stroke-width="1.4"/> <polyline points="0,6 80,39 160,80 240,118 320,146 400,173 480,208 560,249 640,285" fill="none" stroke="#a8b6b3" stroke-opacity="0.28" stroke-width="1.3"/> <polyline points="0,51 80,91 160,130 240,161 320,187 400,220 480,260 560,298 640,327" fill="none" stroke="#a8b6b3" stroke-opacity="0.50" stroke-width="2.3"/> <polyline points="0,87 80,128 160,160 240,187 320,217 400,256 480,296 560,327 640,354" fill="none" stroke="#a8b6b3" stroke-opacity="0.31" stroke-width="1.5"/> <polyline points="0,124 80,159 160,186 240,215 320,252 400,293 480,326 560,353 640,383" fill="none" stroke="#a8b6b3" stroke-opacity="0.47" stroke-width="2.4"/> <polyline points="0,164 80,192 160,220 240,255 320,296 400,332 480,359 560,387 640,424" fill="none" stroke="#a8b6b3" stroke-opacity="0.28" stroke-width="2.0"/> <polyline points="0,191 80,218 160,251 240,292 320,329 400,358 480,385 560,420 640,461" fill="none" stroke="#a8b6b3" stroke-opacity="0.40" stroke-width="1.3"/> <polyline points="0,216 80,247 160,287 240,326 320,357 400,383 480,416 560,456 640,494" fill="none" stroke="#a8b6b3" stroke-opacity="0.28" stroke-width="2.5"/> <polyline points="0,254 80,292 160,332 240,365 320,391 400,422 480,461 560,501 640,532" fill="none" stroke="#a8b6b3" stroke-opacity="0.41" stroke-width="1.5"/> <polyline points="0,291 80,332 160,367 240,394 320,423 400,460 480,501 560,534 640,561" fill="none" stroke="#a8b6b3" stroke-opacity="0.42" stroke-width="2.4"/> <polyline points="0,330 80,367 160,395 240,423 320,458 400,499 480,535 560,562 640,590" fill="none" stroke="#a8b6b3" stroke-opacity="0.40" stroke-width="1.7"/> <polyline points="0,364 80,394 160,420 240,454 320,494 400,532 480,560 560,587 640,622" fill="none" stroke="#a8b6b3" stroke-opacity="0.38" stroke-width="1.3"/> <polyline points="0,391 80,417 160,448 240,488 320,527 400,558 480,584 560,617 640,657" fill="none" stroke="#a8b6b3" stroke-opacity="0.49" stroke-width="1.1"/> <ellipse cx="400" cy="262" rx="120" ry="34" fill="#c9cfcc" opacity=".5" transform="rotate(22 400 262)"/> <polygon points="478,0 717,0 717,300 520,300 505,250 492,190 500,120 486,60" fill="#8c663d"/> <line x1="480" y1="18" x2="717" y2="15" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="40" x2="717" y2="41" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="62" x2="717" y2="61" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="84" x2="717" y2="84" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="106" x2="717" y2="106" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="128" x2="717" y2="127" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="150" x2="717" y2="153" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="172" x2="717" y2="170" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="194" x2="717" y2="193" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="216" x2="717" y2="214" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="238" x2="717" y2="239" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="260" x2="717" y2="259" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <line x1="480" y1="282" x2="717" y2="281" stroke="#5e4226" stroke-width="1.6" opacity=".7"/> <polyline points="486,60 500,120 492,190" fill="none" stroke="#d9b36a" stroke-width="2" opacity=".6"/> <circle cx="507" cy="175" r="2.2" fill="#e8ecea" opacity=".7"/> <circle cx="515" cy="137" r="1.1" fill="#e8ecea" opacity=".7"/> <circle cx="481" cy="250" r="2.4" fill="#e8ecea" opacity=".7"/> <circle cx="482" cy="176" r="1.4" fill="#e8ecea" opacity=".7"/> <circle cx="493" cy="127" r="2.5" fill="#e8ecea" opacity=".7"/> <circle cx="515" cy="282" r="2.6" fill="#e8ecea" opacity=".7"/> <circle cx="518" cy="123" r="1.6" fill="#e8ecea" opacity=".7"/> <circle cx="518" cy="252" r="1.9" fill="#e8ecea" opacity=".7"/> <circle cx="517" cy="225" r="2.8" fill="#e8ecea" opacity=".7"/> <circle cx="485" cy="153" r="2.0" fill="#e8ecea" opacity=".7"/> <circle cx="477" cy="185" r="3.1" fill="#e8ecea" opacity=".7"/> <circle cx="487" cy="122" r="1.1" fill="#e8ecea" opacity=".7"/> <circle cx="478" cy="253" r="1.8" fill="#e8ecea" opacity=".7"/> <circle cx="485" cy="137" r="3.2" fill="#e8ecea" opacity=".7"/> <circle cx="491" cy="155" r="1.1" fill="#e8ecea" opacity=".7"/> <circle cx="473" cy="149" r="2.5" fill="#e8ecea" opacity=".7"/> <circle cx="477" cy="127" r="2.1" fill="#e8ecea" opacity=".7"/> <circle cx="482" cy="290" r="1.3" fill="#e8ecea" opacity=".7"/> <circle cx="496" cy="252" r="1.9" fill="#e8ecea" opacity=".7"/> <circle cx="519" cy="201" r="1.5" fill="#e8ecea" opacity=".7"/> <circle cx="491" cy="126" r="1.9" fill="#e8ecea" opacity=".7"/> <circle cx="482" cy="271" r="2.8" fill="#e8ecea" opacity=".7"/> <circle cx="495" cy="125" r="1.6" fill="#e8ecea" opacity=".7"/> <circle cx="482" cy="155" r="1.5" fill="#e8ecea" opacity=".7"/> <circle cx="513" cy="144" r="1.1" fill="#e8ecea" opacity=".7"/> <circle cx="516" cy="216" r="3.2" fill="#e8ecea" opacity=".7"/> <circle cx="490" cy="273" r="2.4" fill="#e8ecea" opacity=".7"/> <circle cx="510" cy="247" r="2.1" fill="#e8ecea" opacity=".7"/> <circle cx="475" cy="156" r="2.9" fill="#e8ecea" opacity=".7"/> <circle cx="515" cy="277" r="1.7" fill="#e8ecea" opacity=".7"/> <circle cx="503" cy="256" r="2.4" fill="#e8ecea" opacity=".7"/> <circle cx="511" cy="210" r="2.4" fill="#e8ecea" opacity=".7"/> <circle cx="504" cy="166" r="3.0" fill="#e8ecea" opacity=".7"/> <circle cx="518" cy="133" r="3.1" fill="#e8ecea" opacity=".7"/> <circle cx="518" cy="234" r="1.1" fill="#e8ecea" opacity=".7"/> <circle cx="515" cy="142" r="3.1" fill="#e8ecea" opacity=".7"/> <circle cx="503" cy="130" r="1.4" fill="#e8ecea" opacity=".7"/> <circle cx="502" cy="217" r="2.6" fill="#e8ecea" opacity=".7"/> <circle cx="516" cy="157" r="1.0" fill="#e8ecea" opacity=".7"/> <circle cx="516" cy="122" r="2.9" fill="#e8ecea" opacity=".7"/> <g transform="rotate(18 239 100)"><ellipse cx="239" cy="108" rx="15" ry="4.5" fill="#f2f2ee"/><line x1="225" y1="109" x2="253" y2="109" stroke="#3d64a8" stroke-width="1.3"/><polygon points="237,78 237,105 225,105" fill="#a8949e" opacity=".9"/><polygon points="241,82 241,105 251,105" fill="#a8949e" opacity=".9"/><line x1="239" y1="76" x2="239" y2="106" stroke="#2b2b2b" stroke-width=".8"/><line x1="239" y1="76" x2="255" y2="107" stroke="#2b2b2b" stroke-width=".4"/></g> <rect width="717" height="300" fill="url(#mist)"/><rect width="717" height="300" fill="url(#vg)"/> <line x1="239" y1="0" x2="239" y2="300" stroke="#fff" stroke-opacity=".18" stroke-dasharray="3 5"/> <line x1="478" y1="0" x2="478" y2="300" stroke="#fff" stroke-opacity=".18" stroke-dasharray="3 5"/> <line x1="0" y1="100" x2="717" y2="100" stroke="#fff" stroke-opacity=".18" stroke-dasharray="3 5"/> <line x1="0" y1="200" x2="717" y2="200" stroke="#fff" stroke-opacity=".18" stroke-dasharray="3 5"/> <circle cx="262" cy="112" r="9" fill="#111" fill-opacity=".72" stroke="#e6dfcc" stroke-width="1"/><text x="262" y="116" font-size="11" fill="#e6dfcc" text-anchor="middle">1</text> <circle cx="222" cy="70" r="9" fill="#111" fill-opacity=".72" stroke="#e6dfcc" stroke-width="1"/><text x="222" y="74" font-size="11" fill="#e6dfcc" text-anchor="middle">2</text> <circle cx="256" cy="66" r="9" fill="#111" fill-opacity=".72" stroke="#e6dfcc" stroke-width="1"/><text x="256" y="70" font-size="11" fill="#e6dfcc" text-anchor="middle">3</text> <circle cx="640" cy="90" r="9" fill="#111" fill-opacity=".72" stroke="#e6dfcc" stroke-width="1"/><text x="640" y="94" font-size="11" fill="#e6dfcc" text-anchor="middle">4</text> <circle cx="528" cy="230" r="9" fill="#111" fill-opacity=".72" stroke="#e6dfcc" stroke-width="1"/><text x="528" y="234" font-size="11" fill="#e6dfcc" text-anchor="middle">5</text> <circle cx="120" cy="140" r="9" fill="#111" fill-opacity=".72" stroke="#e6dfcc" stroke-width="1"/><text x="120" y="144" font-size="11" fill="#e6dfcc" text-anchor="middle">6</text> <circle cx="400" cy="262" r="9" fill="#111" fill-opacity=".72" stroke="#e6dfcc" stroke-width="1"/><text x="400" y="266" font-size="11" fill="#e6dfcc" text-anchor="middle">7</text> <circle cx="120" cy="22" r="9" fill="#111" fill-opacity=".72" stroke="#e6dfcc" stroke-width="1"/><text x="120" y="26" font-size="11" fill="#e6dfcc" text-anchor="middle">8</text> <circle cx="28" cy="278" r="9" fill="#111" fill-opacity=".72" stroke="#e6dfcc" stroke-width="1"/><text x="28" y="282" font-size="11" fill="#e6dfcc" text-anchor="middle">9</text> </g> <rect x="0" y="314" width="22" height="22" fill="rgb(115,148,145)" stroke="var(--rule)"/> <text x="30.0" y="330.0" font-size="12" fill="var(--mute)" text-anchor="start" >海水透射 (0.45, 0.58, 0.57)</text> <rect x="239" y="314" width="22" height="22" fill="rgb(140,102,61)" stroke="var(--rule)"/> <text x="269.0" y="330.0" font-size="12" fill="var(--mute)" text-anchor="start" >岩石 (0.55, 0.40, 0.24)</text> <rect x="478" y="314" width="22" height="22" fill="rgb(168,148,158)" stroke="var(--rule)"/> <text x="508.0" y="330.0" font-size="12" fill="var(--mute)" text-anchor="start" >帆 (0.66, 0.58, 0.62)</text>
+</svg>
+<figcaption>
+1 船体（白、蓝腰线，全画面最亮）　2 灰紫双帆　3 极细桅杆与缆绳　4 赭石水平岩层悬崖　5 崖脚撞击喷溅　6 浪脊（左上斜向右下）　7 右下泡沫带（应压暗）　8 顶部薄雾　9 四角暗角
+</figcaption>
+</figure>
+<ul>
+<li>构图：高角度俯拍、画面无地平线与天空，海面铺满画幅，没有视觉出口，形成压迫感。帆船在左上三分点附近、只占很小面积，被大片海面与右侧整块悬崖夹住，尺度悬殊制造孤立感。浪脊与泡沫带沿左上到右下斜向排列，船身同向倾斜，形成斜向推力，读作被风浪推向悬崖。</li>
+<li>色彩：海为低饱和石板灰蓝偏青绿，泡沫灰白、几乎无纯白；悬崖赭石与土褐、顶部少量金色高光，是唯一成规模的暖色，构成冷暖对比。船的冷与单薄来自三点：白色船体加蓝色腰线、褪色灰粉藕荷色的帆（带透光，纯白会显得精神，褪色带出疲惫与年代感）、极细的桅杆与缆绳。</li>
+<li>光线：阴天漫射光、无硬阴影，明暗来自浪的起伏与泡沫；上半部的水雾与喷溅降低远处反差，在无天空的俯拍中承担大气透视。左上的绿紫色镜头光晕在阴冷画面中突兀，会把视线拉到角落。</li>
+<li>改进：右下大片泡沫是全画面最亮、面积最大的元素，抢走主体，应压暗半档或加轻微暗角，把最亮点留给船体与帆；悬崖缺尺度参照，应加水平岩层或崖脚撞击喷溅；崖脚与海面交界过于干净，应有回涌白水与水雾；左下几条泡沫带形状与间距接近，带程序化重复感，应给条纹加大尺度变化。</li>
+</ul>
+<p>规格：画幅 2.39:1，高机位俯拍不带天空，俯角约 35°，焦距 50–85 mm，阴天柔光 6500–7500 K；白色小帆船在左上三分点，赭石岩层悬崖占右侧三分之一，浪脊从左上斜向右下把视线从船引向崖，顶部薄雾、四角暗角。材质建议：海水 <code>transmission_color</code> 约 (0.45, 0.58, 0.57)，岩石 <code>base_color</code> 约 (0.55, 0.40, 0.24)，帆灰紫 (0.66, 0.58, 0.62)。明度层级从船身最亮依次排到海面下部最暗。</p>
+<h2 id="技巧">技巧</h2>
+<p>SOP 层 copnet：输出取带显示标志的 COP 节点，用 <code>Output COP</code> 反而报 <code>Invalid Output Specified</code>，出口用 Null 并设显示标志；画布参数 <code>plane_sizex</code> 是半宽，400 m 宽填 200。</p>
+<p>USD 粒子大小：</p>
+<ul>
+<li><code>USD Points</code> 用 <code>widths</code>（直径）表示大小；<code>SOP Import</code> 自动换算 <code>widths = 2 × particle scale</code>，Karma 渲染点只读 <code>widths</code>，particle scale 在 USD 中不起作用。</li>
+<li><code>LOP Attribute Wrangle</code> 放在 filecache 之后、材质之前，<code>Primitive Pattern</code> 填 <code>/world/fx/**</code>，加浮点参数 <code>radius</code>，必须勾 <code>Run on Elements of Array Attributes</code>，否则报 <code>incompatible types: widths</code>，且是对整个 prim 赋单值：</li>
+</ul>
+<pre class="c"><code>f@widths = chf(&quot;radius&quot;) * 2.0;</code></pre>
+<ul>
+<li>分层控制：按 <code>@primpath</code> 用 <code>match()</code> 区分，或拆成三个 wrangle，各自的 <code>Primitive Pattern</code> 只填一层（<code>/world/fx/far_foam/**</code>、<code>/world/fx/far_spray/**</code>、<code>/world/fx/flip_whitewater/**</code>），每个只有上面一行。</li>
+<li><code>widths</code> 的 interpolation 为 constant 时改用 <code>Run Over Primitives</code> 写数组：<code>f[]@widths = array(chf("radius") * 2.0);</code>。</li>
+</ul>
+<p>LOP filecache 只写出 1 KB 空壳：</p>
+<ul>
+<li>现象：<code>filecache1</code> 开着 <code>Load from Disk</code>，但下游一动就回头重算 FLIP mesh 与远海求值；缓存文件只有 1 KB。</li>
+<li>原因：<code>SOP Import</code> 开着 <code>Save Path</code>（<code>enable_savepath=1</code>）时被当成需要单独写盘的显式图层；filecache 的 <code>Flatten Implicit Layers</code> 只把隐式图层压进自己的文件，显式图层只记引用，几何没有写进缓存。其中 <code>import_far_spray</code> 单独写出了 15 GB 的 <code>usd/import_far_spray.usd</code>。</li>
+<li>处理：关掉全部 <code>SOP Import</code> 的 <code>Save Path</code>，重新完整缓存，中途不打断。检查方法是看缓存文件大小，几 GB 才说明几何写进去了。</li>
+</ul>
+<p><code>Material Library</code> 最外层：用 Python <code>createNode()</code> 按类型名建节点可绕过 Tab 菜单的筛选；最外层本身允许放单个着色器，每个着色器或构建器子网络各自打包成一个 <code>USD Material</code>。<code>Karma Material Builder</code>（工具 <code>vop_karmamtlxsubnet</code>）可同时接表面、置换与 Karma 材质属性，更规范；OpenPBR 的工具名是 <code>vop_mtlxopen_pbr_surface</code>。</p>
+<p>节点创建者：hip 中每个节点带一个 <code>stat</code> 块（<code>create</code>、<code>modify</code> 时间戳，<code>author 用户名@主机名</code>），只代表最初创建节点的人，不代表后来修改或保存文件的人；SideFX 自带节点内部便签上的作者属于默认内容。</p>
+
+</article>
+<nav class="pn"><a href="beach-ramp.html"><span>← 04</span>沙滩 SOP FLIP 工程（Rebelway 沙滩浪花）</a><a class="n" href="rain-drops.html"><span>06 →</span>Rain Drops 玻璃雨滴</a></nav>
+</main>
+
+</body>
+</html>

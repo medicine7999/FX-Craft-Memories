@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>飞船从雪地升起：积雪分层方案 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#destroy">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="rebelway-house.html" aria-label="上一篇">←</a><a href="rock-erosion.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>12</b>　破碎与建筑　·　工程项目</div><h1>飞船从雪地升起：积雪分层方案</h1></div>
+<article>
+<p>镜头：飞船从雪地里升起，船体上的积雪抖落。</p>
+<h2 id="物质点法mpm的取舍">物质点法（MPM）的取舍</h2>
+<p>黏性流体用 FLIP 的 variational viscosity 就够，弹塑性体有 Vellum 和 FEM，雪和沙用 <code>Vellum Grains</code> 可控性高得多（约束可直接用属性逐点控制）。MPM 不可替代的场景只有两类：</p>
+<ul>
+<li>体积压实的塑性：雪被踩出脚印后变密、湿沙被压紧。Vellum grains 是固定半径的球，能推开、能粘连，但不会被压成更密的材料。</li>
+<li>大量多材料混合：泥石流中水、泥、石互相耦合，且规模达到上千万粒子；用 Vellum 堆约束成本和稳定性都不划算。</li>
+</ul>
+<p>镜头碰不到这两类，MPM 可以不用。MPM 效果常不令人满意的原因：外观受网格分辨率限制，分辨率不够时像软泥或黏土；硬化系数、临界压缩与拉伸这类参数和「想要更松散」之间没有直接对应；迭代成本高，不适合反复调效果。</p>
+<h2 id="按镜头拆分做雪">按镜头拆分做雪</h2>
+<ul>
+<li>脚印、车辙：多数不模拟，用 VDB 或 heightfield 变形地面，再撒少量粒子作溅出的雪块。</li>
+<li>雪块断裂、成团掉落：Vellum 或 POP grains，加 clumping / attraction 控制成团程度。</li>
+<li>粉雪、雪雾：pyro 加粒子。</li>
+<li>雪球被挤扁、雪崩主体、大面积踩压：MPM 的主场（2013 年《冰雪奇缘》的雪即为此开发的物质点法模型）。</li>
+</ul>
+<h2 id="分层方案">分层方案</h2>
+<figure class="svgf">
+<svg viewBox="0 104 720 200" role="img" aria-label="飞船积雪分层方案的横截面示意" style="width:100%;height:auto">
+<rect x="0" y="250" width="720" height="40" fill="var(--plane)" stroke="var(--rule)"/> <path d="M250,250 L300,234 L330,250 M390,250 L420,236 L470,250" fill="none" stroke="var(--ink)" stroke-width="1.4"/> <rect x="240" y="150" width="240" height="56" rx="8" fill="var(--g1)" stroke="var(--ink)" stroke-width="1.4"/> <text x="360.0" y="184.0" font-size="12" fill="var(--mute)" text-anchor="middle" >船体</text> <rect x="252" y="136" width="36" height="14" fill="var(--ink)" opacity="0.48"/> <rect x="290" y="136" width="28" height="14" fill="var(--ink)" opacity="0.75"/> <rect x="320" y="136" width="36" height="14" fill="var(--ink)" opacity="0.68"/> <rect x="358" y="136" width="36" height="14" fill="var(--ink)" opacity="0.36"/> <rect x="396" y="136" width="28" height="14" fill="var(--ink)" opacity="0.74"/> <rect x="426" y="136" width="20" height="14" fill="var(--ink)" opacity="0.67"/> <rect x="448" y="136" width="20" height="14" fill="var(--ink)" opacity="0.41"/> <text x="360.0" y="128.0" font-size="11.5" fill="var(--ink)" text-anchor="middle" >① 雪壳预破碎成雪板，灰度 = glue 强度噪声（RBD）</text> <rect x="170" y="150" width="30" height="12" fill="var(--ink)" opacity=".6"/> <rect x="130" y="190" width="30" height="12" fill="var(--ink)" opacity=".6"/> <circle cx="113" cy="214" r="2.2" fill="var(--hin)"/> <circle cx="117" cy="225" r="2.2" fill="var(--hin)"/> <circle cx="91" cy="213" r="2.2" fill="var(--hin)"/> <circle cx="104" cy="237" r="2.2" fill="var(--hin)"/> <circle cx="128" cy="211" r="2.2" fill="var(--hin)"/> <circle cx="130" cy="210" r="2.2" fill="var(--hin)"/> <circle cx="121" cy="209" r="2.2" fill="var(--hin)"/> <circle cx="90" cy="235" r="2.2" fill="var(--hin)"/> <circle cx="100" cy="213" r="2.2" fill="var(--hin)"/> <circle cx="139" cy="236" r="2.2" fill="var(--hin)"/> <circle cx="104" cy="239" r="2.2" fill="var(--hin)"/> <circle cx="117" cy="229" r="2.2" fill="var(--hin)"/> <circle cx="100" cy="238" r="2.2" fill="var(--hin)"/> <circle cx="125" cy="239" r="2.2" fill="var(--hin)"/> <circle cx="135" cy="215" r="2.2" fill="var(--hin)"/> <circle cx="108" cy="211" r="2.2" fill="var(--hin)"/> <circle cx="97" cy="207" r="2.2" fill="var(--hin)"/> <circle cx="105" cy="226" r="2.2" fill="var(--hin)"/> <circle cx="90" cy="229" r="2.2" fill="var(--hin)"/> <circle cx="107" cy="216" r="2.2" fill="var(--hin)"/> <circle cx="131" cy="222" r="2.2" fill="var(--hin)"/> <circle cx="106" cy="222" r="2.2" fill="var(--hin)"/> <circle cx="125" cy="207" r="2.2" fill="var(--hin)"/> <circle cx="139" cy="206" r="2.2" fill="var(--hin)"/> <circle cx="127" cy="235" r="2.2" fill="var(--hin)"/> <circle cx="91" cy="233" r="2.2" fill="var(--hin)"/> <circle cx="108" cy="225" r="2.2" fill="var(--hin)"/> <circle cx="90" cy="207" r="2.2" fill="var(--hin)"/> <circle cx="99" cy="238" r="2.2" fill="var(--hin)"/> <circle cx="100" cy="231" r="2.2" fill="var(--hin)"/> <text x="20.0" y="168.0" font-size="11" fill="var(--hin)" text-anchor="start" >下落中转</text> <text x="20.0" y="184.0" font-size="11" fill="var(--hin)" text-anchor="start" >Vellum Grains（成团）</text> <circle cx="555" cy="195" r="1" fill="var(--ink)"/> <circle cx="511" cy="148" r="1" fill="var(--ink)"/> <circle cx="525" cy="182" r="1" fill="var(--ink)"/> <circle cx="494" cy="180" r="1" fill="var(--ink)"/> <circle cx="545" cy="189" r="1" fill="var(--ink)"/> <circle cx="489" cy="196" r="1" fill="var(--ink)"/> <circle cx="493" cy="147" r="1" fill="var(--ink)"/> <circle cx="531" cy="193" r="1" fill="var(--ink)"/> <circle cx="511" cy="194" r="1" fill="var(--ink)"/> <circle cx="526" cy="145" r="1" fill="var(--ink)"/> <circle cx="509" cy="134" r="1" fill="var(--ink)"/> <circle cx="492" cy="132" r="1" fill="var(--ink)"/> <circle cx="537" cy="200" r="1" fill="var(--ink)"/> <circle cx="498" cy="124" r="1" fill="var(--ink)"/> <circle cx="559" cy="163" r="1" fill="var(--ink)"/> <circle cx="516" cy="139" r="1" fill="var(--ink)"/> <circle cx="530" cy="186" r="1" fill="var(--ink)"/> <circle cx="520" cy="154" r="1" fill="var(--ink)"/> <circle cx="490" cy="193" r="1" fill="var(--ink)"/> <circle cx="488" cy="159" r="1" fill="var(--ink)"/> <circle cx="548" cy="130" r="1" fill="var(--ink)"/> <circle cx="540" cy="196" r="1" fill="var(--ink)"/> <circle cx="533" cy="183" r="1" fill="var(--ink)"/> <circle cx="494" cy="155" r="1" fill="var(--ink)"/> <circle cx="497" cy="188" r="1" fill="var(--ink)"/> <circle cx="508" cy="156" r="1" fill="var(--ink)"/> <circle cx="560" cy="188" r="1" fill="var(--ink)"/> <circle cx="558" cy="156" r="1" fill="var(--ink)"/> <circle cx="522" cy="178" r="1" fill="var(--ink)"/> <circle cx="521" cy="143" r="1" fill="var(--ink)"/> <circle cx="516" cy="132" r="1" fill="var(--ink)"/> <circle cx="514" cy="199" r="1" fill="var(--ink)"/> <circle cx="557" cy="170" r="1" fill="var(--ink)"/> <circle cx="523" cy="147" r="1" fill="var(--ink)"/> <circle cx="493" cy="142" r="1" fill="var(--ink)"/> <circle cx="544" cy="189" r="1" fill="var(--ink)"/> <circle cx="513" cy="183" r="1" fill="var(--ink)"/> <circle cx="543" cy="176" r="1" fill="var(--ink)"/> <circle cx="535" cy="181" r="1" fill="var(--ink)"/> <circle cx="513" cy="176" r="1" fill="var(--ink)"/> <text x="570.0" y="150.0" font-size="11" fill="var(--ink)" text-anchor="start" >③ 断裂边缘 POP 碎雪</text> <rect x="80" y="196" width="80" height="54" fill="var(--mute)" opacity=".18"/> <rect x="486" y="196" width="120" height="54" fill="var(--mute)" opacity=".18"/> <text x="570.0" y="226.0" font-size="11" fill="var(--mute)" text-anchor="start" >③ sparse pyro 雪雾</text> <text x="360.0" y="274.0" font-size="11.5" fill="var(--ink)" text-anchor="middle" >② 地面：heightfield / VDB 隆起开裂，接缝补 grains；大面积不模拟</text> <text x="360.0" y="296.0" font-size="11.5" fill="var(--mute)" text-anchor="middle" >④ grains 中等分辨率解算，渲染前用粒子复制或 instancing 加细节</text>
+</svg>
+<figcaption>
+分层方案横截面，编号对应下文。
+</figcaption>
+</figure>
+<ol type="1">
+<li>船体积雪层（主体）
+<ul>
+<li>建模：取船体朝上的面（normal 与 up 的点积大于阈值），沿 normal 挤出一层雪，转 VDB 壳，再预破碎成大小不一的雪板。</li>
+<li>断裂：RBD 加 glue 约束；船体抖动和上升加速度震断 glue，雪板成片滑落、翻滚。glue 强度用噪声控制「哪里先掉、哪里粘得久」。</li>
+<li>掉落中的雪板在离开船体或撞到东西时转为 <code>Vellum Grains</code>，用 clumping 让它碎成团而不是碎成沙。</li>
+</ul></li>
+<li>地面
+<ul>
+<li>船体破土瞬间：heightfield 或 VDB 变形做出凸起和裂开，接缝处补一批 grains 和雪块。</li>
+<li>大面积地面不模拟。</li>
+</ul></li>
+<li>细碎雪粒和粉雪
+<ul>
+<li>碎雪：从雪板断裂边缘和 grains 高速区发射 POP 粒子，加风力；数量可以很大，计算便宜。</li>
+<li>雪雾：sparse pyro，以掉落物的速度作源。这一层最能撑起规模感，远景里大部分「雪」是它。</li>
+</ul></li>
+<li>精度提升：Vellum grains 用中等分辨率解算，渲染前用粒子复制或 instancing 加细节，不直接解算上亿个 grain。</li>
+</ol>
+<p>MPM 只在镜头近距离特写雪层本身开裂时使用：雪板一边弯曲一边裂开，裂缝里挤出压实的雪。这种介于软硬之间的质感 RBD 加 grains 做不出来。它受 12 GB 显存限制，只做局部特写那一段，再与其他层合成。</p>
+<h2 id="规模参考">规模参考</h2>
+<p>数量级估计，组合与数字未经业内验证。</p>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>方法</th>
+<th>量级</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>雪板</td>
+<td>RBD</td>
+<td>几千到几万块</td>
+</tr>
+<tr class="even">
+<td>碎雪团</td>
+<td><code>Vellum Grains</code></td>
+<td>几百万</td>
+</tr>
+<tr class="odd">
+<td>细雪粒</td>
+<td>POP</td>
+<td>几千万也很便宜</td>
+</tr>
+<tr class="even">
+<td>雪雾</td>
+<td><code>Sparse Pyro</code></td>
+<td>按镜头决定分辨率</td>
+</tr>
+</tbody>
+</table></div>
+<p>起步：第 1 层的船体积雪生成加预破碎全用 SOP 节点即可完成。</p>
+
+</article>
+<nav class="pn"><a href="rebelway-house.html"><span>← 11</span>Rebelway 房屋建模笔记</a><a class="n" href="rock-erosion.html"><span>13 →</span>岩石建模与河曲侵蚀</a></nav>
+</main>
+
+</body>
+</html>

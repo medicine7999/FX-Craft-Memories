@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Houdini 22 求解器 CPU / GPU 异构实测 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#research">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="flip-apic-bench.html" aria-label="上一篇">←</a><a href="pc-query-bench.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>58</b>　调研　·　调研</div><h1>Houdini 22 求解器 CPU / GPU 异构实测</h1></div>
+<article>
+<h2 id="测试条件">测试条件</h2>
+<ul>
+<li>机器：9950X（16 核 32 线程）+ RTX 5070（12 GB 显存，带宽约 670 GB/s）；Houdini 22.0.368。</li>
+<li>方法：同一工程用两个独立 hython 进程运行，唯一区别是环境变量 <code>HOUDINI_OCL_DEVICETYPE=GPU</code> 或 <code>CPU</code>，即 OpenCL 跑在 GPU 还是 CPU 的 OpenCL 设备上。记录每帧耗时、总耗时、平均占用线程数。</li>
+<li>规模约束：几千万体素足够，不测稠密 <code>GPU Pyro</code>（已弃用），Pyro 只测 sparse；<code>Minimal OpenCL Solve</code> 是稠密模式的 OpenCL 版本，不测；FLIP 用默认 <code>SOP FLIP Configure</code> 场景，分辨率取默认的两倍（粒子间距减半）。</li>
+</ul>
+<h2 id="结果">结果</h2>
+<figure class="svgf">
+<svg viewBox="0 0 720 200" role="img" aria-label="三种求解器 GPU 与 CPU 耗时对比" style="width:100%;height:auto">
+<text x="0.0" y="16.0" font-size="11.5" fill="var(--faint)" text-anchor="start" >总耗时（秒），条长按每行较慢的一方归一</text> <text x="0.0" y="52.0" font-size="12.5" fill="var(--ink)" text-anchor="start" >MPM 11 万粒子 · 240 帧</text> <text x="200.0" y="68.0" font-size="11" fill="var(--mute)" text-anchor="end" >GPU</text> <rect x="208" y="58" width="92.8" height="11" fill="var(--acc)" opacity=".8"/> <text x="306.8" y="68.0" font-size="11" fill="var(--ink)" text-anchor="start" >182 s</text> <text x="200.0" y="82.0" font-size="11" fill="var(--mute)" text-anchor="end" >CPU</text> <rect x="208" y="72" width="420.0" height="11" fill="var(--mute)" opacity=".8"/> <text x="634.0" y="82.0" font-size="11" fill="var(--ink)" text-anchor="start" >824 s</text> <text x="720.0" y="52.0" font-size="12" fill="var(--acc)" text-anchor="end" >GPU 快 4.5 倍</text> <text x="0.0" y="106.0" font-size="12.5" fill="var(--ink)" text-anchor="start" >Vellum 12 万点 · 48 帧</text> <text x="200.0" y="122.0" font-size="11" fill="var(--mute)" text-anchor="end" >GPU</text> <rect x="208" y="112" width="280.0" height="11" fill="var(--acc)" opacity=".8"/> <text x="494.0" y="122.0" font-size="11" fill="var(--ink)" text-anchor="start" >34 s</text> <text x="200.0" y="136.0" font-size="11" fill="var(--mute)" text-anchor="end" >CPU</text> <rect x="208" y="126" width="420.0" height="11" fill="var(--mute)" opacity=".8"/> <text x="634.0" y="136.0" font-size="11" fill="var(--ink)" text-anchor="start" >51 s</text> <text x="720.0" y="106.0" font-size="12" fill="var(--acc)" text-anchor="end" >GPU 快 1.5 倍</text> <text x="0.0" y="160.0" font-size="12.5" fill="var(--ink)" text-anchor="start" >FLIP 290 万粒子 · 48 帧</text> <text x="200.0" y="176.0" font-size="11" fill="var(--mute)" text-anchor="end" >GPU</text> <rect x="208" y="166" width="420.0" height="11" fill="var(--acc)" opacity=".8"/> <text x="634.0" y="176.0" font-size="11" fill="var(--ink)" text-anchor="start" >291 s</text> <text x="200.0" y="190.0" font-size="11" fill="var(--mute)" text-anchor="end" >CPU</text> <rect x="208" y="180" width="409.9" height="11" fill="var(--mute)" opacity=".8"/> <text x="623.9" y="190.0" font-size="11" fill="var(--ink)" text-anchor="start" >284 s</text> <text x="720.0" y="160.0" font-size="12" fill="var(--mute)" text-anchor="end" >无加速</text>
+</svg>
+<figcaption>
+MPM、Vellum 的 OpenCL 跑在 GPU 上明显更快；FLIP 开 Use OpenCL 没有收益。
+</figcaption>
+</figure>
+<div class="tw"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>求解器</th>
+<th>有无 GPU</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MPM</td>
+<td>默认开启，大部分网格运算走 OpenCL</td>
+<td>松饼工程约 11 万粒子、240 帧：GPU 模式 182 秒，纯 CPU 824 秒，快 4.5 倍</td>
+</tr>
+<tr class="even">
+<td>Vellum</td>
+<td>默认开启，约束求解走 OpenCL</td>
+<td>12 万点布料、48 帧：OpenCL-GPU 34 秒，OpenCL-CPU 51 秒，快 1.5 倍</td>
+</tr>
+<tr class="odd">
+<td>FLIP</td>
+<td><code>Use OpenCL</code> 默认关闭，只接管压力与黏性线性方程</td>
+<td><code>Beach Tank</code> 约 290 万粒子、48 帧：CPU 284 秒，开 OpenCL 291 秒，无加速</td>
+</tr>
+<tr class="even">
+<td><code>Sparse Pyro</code></td>
+<td>开 OpenCL 直接报错 “Sparse solving is not supported with OpenCL enabled”</td>
+<td>纯 CPU，48 帧 16 秒，约占 24 个线程</td>
+</tr>
+<tr class="odd">
+<td>Bullet</td>
+<td>没有任何 OpenCL 参数</td>
+<td>纯 CPU 多线程</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="mpm">MPM</h2>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>GPU 模式（默认）</th>
+<th>纯 CPU 模式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>240 帧总耗时</td>
+<td>182 秒</td>
+<td>824 秒</td>
+</tr>
+<tr class="even">
+<td>稳定后每帧</td>
+<td>约 0.65 秒</td>
+<td>约 3.3 秒</td>
+</tr>
+<tr class="odd">
+<td>平均占用线程（共 32）</td>
+<td>约 16（≈51%）</td>
+<td>约 28（≈87%）</td>
+</tr>
+<tr class="even">
+<td>CPU 累计计算时间</td>
+<td>约 3,000 核·秒</td>
+<td>约 23,000 核·秒</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>GPU 模式下 CPU 仍占一半线程：<code>SOP Solver</code> 部分（发射、粒子碰撞、清理）、网格拓扑重建、CPU 与 GPU 之间的搬运和调度都在 CPU 上，这一半是该规模下的瓶颈。</li>
+<li>OpenCL 部分挪到 CPU 后累计计算时间多出约 2 万核·秒，32 线程压满也追不上一张 5070。</li>
+<li>两轮最终粒子数分别为 111,576 和 111,903，是 GPU 散射写入不确定的正常现象。</li>
+<li>「<code>Rebuild Background Grids</code> with OpenCL」（默认关闭）打开后，CPU 线程从 17.5 降到 9.2，但 120 帧从 100 秒增加到 134 秒：此规模下网格拓扑重建在 CPU 上更划算。</li>
+<li>同点数对比：MPM 约 11 万粒子每帧约 0.65 秒，Vellum 约 12 万点每帧约 0.68 秒，两者接近；MPM 每子步每粒子的计算量更重，帧时间接近是子步数与每步工作量互相抵消的结果。</li>
+<li>纯 CPU 的 MPM 一轮进程内存从 10.6 GB 涨到 16.7 GB。</li>
+</ul>
+<h2 id="vellum">Vellum</h2>
+<ul>
+<li>GPU 模式下 CPU 平均仍约 23 个线程在忙。</li>
+<li>关掉 OpenCL 图着色和 OpenCL 邻居搜索两个辅助开关，只慢约 5%（34 → 36 秒）。</li>
+<li>平均 23 个线程不能说明 CPU 与 GPU 同时并行：这是总 CPU 时间除以墙钟时间，与「轮流干活」的卸载模式完全吻合，其中还可能有等待 GPU 时的空转轮询。</li>
+</ul>
+<h2 id="flip">FLIP</h2>
+<p><code>FLIP Configure Beach Tank</code> 默认场景，粒子间距 0.15 改为 0.075，约 290 万粒子，各 48 帧：</p>
+<div class="tw"><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>默认（CPU）</th>
+<th>开 Use OpenCL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>48 帧总耗时</td>
+<td>284 秒</td>
+<td>291 秒</td>
+</tr>
+<tr class="even">
+<td>稳定后每帧</td>
+<td>约 6.0 秒</td>
+<td>约 6.1 秒</td>
+</tr>
+<tr class="odd">
+<td>平均占用线程</td>
+<td>约 25.6</td>
+<td>约 24.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>默认设置下自适应压力关闭、多重网格预条件开启。两组粒子数略有差别，说明 OpenCL 路径确实生效。文档说明此开关「mostly beneficial for high resolution fluid simulations with viscosity, when run on a fast GPU」，且须关闭 <code>Solve Pressure</code> with Adaptivity 才生效。无黏性场景中，一帧的大部分时间在粒子平流、P2G / G2P、速度外推、补粒子和表面重建上，全在 CPU；压力求解在 CPU 上已经很快，挪到 GPU 省下的时间抵不上往返开销。</p>
+<h2 id="测量与测试的坑">测量与测试的坑</h2>
+<ul>
+<li>任务管理器的 GPU 百分比默认显示 3D 引擎，OpenCL 计算不计入；要把一个小图切到 <code>Compute_0</code> 或 Cuda，更可靠的是命令行 <code>nvidia-smi -l 1</code>。</li>
+<li>先确认 Edit → Preferences → Miscellaneous → <code>OpenCL Device</code> 是 GPU；若是 CPU，所有 OpenCL 节点都在 CPU 上跑，表现为 CPU 高、GPU 低。</li>
+<li>用 <code>Performance Monitor</code>（Windows → <code>Performance Monitor</code>）录几帧，按节点排耗时，确认时间耗在哪些节点。</li>
+<li>后台测试的子进程必须隐藏窗口：每 0.25 秒调用一次 <code>nvidia-smi</code> 而不隐藏，会不停弹出命令行窗口。</li>
+<li>在 hython 进程内开 <code>nvidia-smi</code> 采样线程曾导致 GPU 那一轮段错误；采样要放在外部进程。</li>
+<li>稠密 Pyro 默认容器会铺满整个域：按 sparse 活跃区估算体素尺寸，稠密模式下变成 464×1152×464，约 2.5 亿体素，直接撑爆 12 GB 显存。</li>
+</ul>
+<h2 id="待做测试">待做测试</h2>
+<ul>
+<li>Vellum glue 雪块与 MPM snow：同一雪块形状、相近粒子数，各跑 48 帧对比耗时（场景参数已确认，测试暂停）。</li>
+<li>Vellum 布料 12 万 / 50 万 / 100 万点的 GPU / CPU 加速比曲线，用来验证「小规模数据装进 64 MB 三级缓存，所以只快 1.5 倍；规模超出缓存后加速比应升到 3 到 5 倍」的推断。</li>
+<li>CPU / GPU 时间线：用 <code>Performance Monitor</code> 的节点起止时间，或高频 <code>nvidia-smi</code> 采样与 CPU 占用对齐；轮流工作时两条曲线此起彼伏，并行时两条同时处于高位。</li>
+<li>MPM 读出每帧实际子步数，算出「每子步每粒子」耗时，与 Vellum 对比单步计算量。</li>
+</ul>
+
+</article>
+<nav class="pn"><a href="flip-apic-bench.html"><span>← 57</span>FLIP 与 APIC 本机基准</a><a class="n" href="pc-query-bench.html"><span>59 →</span>点云查询函数实测：nearpoints / pcfind / pcopen / pgfind</a></nav>
+</main>
+
+</body>
+</html>

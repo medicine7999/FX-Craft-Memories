@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FX Craft Memories · 特效工程与技巧</title>
+<style>
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+html{scroll-padding-top:64px;background:var(--paper)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+.topbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .in{display:flex;align-items:center;gap:18px;padding:12px 22px;font-size:14px}
+.topbar .brand{color:var(--head);font-weight:600}
+.topbar a{color:var(--mute);text-decoration:none}
+.topbar a:hover{color:var(--acc)}
+.topbar .sp{flex:1}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+header{padding:52px 0 18px}
+h1{font:700 clamp(34px,5.2vw,50px)/1.08 var(--sans);letter-spacing:-.02em;color:var(--head);margin:0 0 10px}
+.sub{font:500 clamp(17px,2.2vw,21px)/1.4 var(--sans);color:var(--mute);margin:0 0 18px;letter-spacing:.04em}
+.lead{color:var(--ink);margin:0;max-width:46em}
+.lead b{color:var(--acc);font-weight:600}
+.map{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:24px 0 0;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.map svg{display:block;width:100%;height:auto;cursor:grab;aspect-ratio:1000/640}
+.map svg:active{cursor:grabbing}
+.mapui{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.mapui button{font:13px var(--sans);min-width:32px;height:32px;padding:0 10px;border:1px solid var(--rule);border-radius:6px;background:color-mix(in srgb,var(--panel) 85%,transparent);color:var(--mute);cursor:pointer}
+.mapui button:hover{color:var(--acc);border-color:var(--acc)}
+.tip{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--paper) 85%,transparent);border:1px solid var(--line);border-radius:6px;padding:4px 10px;pointer-events:none;max-width:calc(100% - 28px)}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+.hint a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.hint a:hover{text-decoration-color:var(--acc)}
+.lk{stroke:var(--ink);stroke-opacity:.12;stroke-width:calc(.7px / var(--k,1));transition:stroke-opacity .15s,opacity .15s}
+.lk.h{stroke-opacity:.18}
+.lk.b{stroke:var(--mute);stroke-opacity:.35;stroke-dasharray:calc(4px / var(--k,1)) calc(3px / var(--k,1));stroke-width:calc(1px / var(--k,1))}
+.el{font:calc(11px / var(--k,1)) var(--sans);fill:var(--acc);opacity:0;pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:calc(4px / var(--k,1));stroke-linejoin:round;transition:opacity .15s}
+.nd{cursor:pointer;transition:opacity .15s}
+.nd circle{fill:var(--mute);transition:fill .15s}
+.nd.hub circle{fill:var(--head)}
+.nd .nl{font:calc(10px / var(--k,1)) var(--sans);fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:calc(3px / var(--k,1));stroke-linejoin:round;pointer-events:none;opacity:0;transition:opacity .15s}
+.nd.hub .nl{font:600 calc(13.5px / var(--k,1)) var(--sans);fill:var(--head);opacity:1}
+svg.zin .nd.pg .nl{opacity:.85}
+.nd:hover circle,.nd:focus-visible circle,.nd.me circle{fill:var(--acc)}
+.nd:focus-visible{outline:none}
+svg.hov .nd{opacity:.18}
+svg.hov .lk{stroke-opacity:.04}
+svg.hov .nd.on{opacity:1}
+svg.hov .nd.on .nl{opacity:1}
+svg.hov .lk.on{stroke:var(--acc);stroke-opacity:.75}
+svg.hov .el.on{opacity:1}
+.hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:24px 22px;padding:48px 0 60px}
+.mod{position:relative}
+.tab{font:500 11.5px/1 var(--monof);letter-spacing:.14em;color:var(--mute);margin:0 0 8px 2px}
+.tab::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;height:calc(100% - 20px);padding:18px 20px 18px;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font:650 20px/1.35 var(--sans);color:var(--head)}
+.desc{margin:0;color:var(--mute);font-size:14.5px}
+.links{font-size:13px;color:var(--mute);margin:0}
+.links a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--faint)}
+.links a:hover{border-color:var(--acc);color:var(--acc)}
+.its{list-style:none;margin:4px 0 0;padding:0;border-top:1px solid var(--line)}
+.its li{border-bottom:1px solid var(--line)}
+.its a{display:flex;align-items:center;gap:10px;padding:7px 0;text-decoration:none;font-size:14.5px;color:var(--ink)}
+.its a::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--faint);flex:none;transition:background .15s}
+.its a:hover{color:var(--acc)}
+.its a:hover::before{background:var(--acc)}
+.cov{display:block;text-decoration:none;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:12px 14px 10px;background:var(--plane);transition:border-color .15s}
+.cov:hover{border-color:var(--acc);color:var(--acc)}
+.cov .sk{display:block;max-width:240px;max-height:150px;margin:0 auto;overflow:hidden;opacity:.85;pointer-events:none}
+.cov .sk{width:100%;height:auto}
+.cov span{display:block;font-size:12.5px;margin-top:8px}
+.side{border-top:1px solid var(--line);padding:26px 0 60px;display:flex;flex-wrap:wrap;gap:12px 28px;color:var(--mute);font-size:14px}
+::selection{background:rgba(255,115,105,.28)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.cat{padding:44px 0 0}
+.cat>h2{font:650 26px/1.3 var(--sans);color:var(--head);margin:0 0 6px;padding-top:18px;border-top:1px solid var(--line);position:relative}
+.cat>h2::before{content:"";position:absolute;top:-1px;left:0;width:24px;height:1px;background:var(--acc)}
+.cat>h2 small{font:400 14px var(--sans);color:var(--mute);margin-left:10px}
+.cat>p{margin:0;color:var(--mute);font-size:14.5px}
+.cat .hall{padding:22px 0 8px}
+.box h3{margin:0;font:650 20px/1.35 var(--sans);color:var(--head)}
+.side a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.side a:hover{text-decoration-color:var(--acc)}
+</style>
+</head>
+<body>
+<nav class="topbar"><div class="in"><span class="brand">FX Craft Memories</span><a href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span></div></nav>
+<div class="wrap">
+<header>
+<h1>FX Craft Memories</h1>
+<p class="sub">特效工程与技巧</p>
+<p class="lead">Houdini 特效工程、可迁移的制作技巧与性能实测，按工程项目、技巧、调研三类组织成十一块、60 篇。图中大点是块，小点是篇，实线是篇与篇之间的引用，虚线是块与块之间的关系。</p>
+<div class="map" id="map"><svg id="g" viewBox="0 0 1000 640" role="img" aria-label="关系图：十一个块与 60 篇文章之间的引用关系"></svg><div class="mapui"><button id="zo" type="button" aria-label="缩小">−</button><button id="zi" type="button" aria-label="放大">+</button><button id="fit" type="button">复位</button></div><div class="tip" id="tip" hidden></div></div>
+<p class="hint">滚轮或双指缩放，拖动空白处平移，拖动节点重排；放大后显示篇名。悬停时只保留相连的节点与连线，点小点打开该篇，点大点跳到该块的篇目。</p>
+</header>
+<main id="hall"></main>
+<div class="side"><span>原理部分见 <a href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a>。</span><span>每页顶栏的“FX Craft Memories”回到本页对应的块。</span></div>
+</div>
+<script>
+{
+const C=[{"id": "water", "en": "WATER", "n": "流体与水", "cat": "proj", "d": "液体工程：瀑布的岩石构图与按液面距离调制速度、啤酒、SOP FLIP 沙滩浪花与帆船远洋、玻璃表面雨滴。", "it": [["Waterfall 视觉构图", "waterfall-composition"], ["瀑布 Gas Field to Particle", "waterfall-g2p"], ["啤酒 beer 模拟，结合灯光文件", "beer"], ["沙滩 SOP FLIP 工程（Rebelway 沙滩浪花）", "beach-ramp"], ["帆船海洋工程 Ocean_SOPFLIP", "ocean-sopflip"], ["Rain Drops 玻璃雨滴", "rain-drops"]]}, {"id": "fire", "en": "PYRO", "n": "烟云与火", "cat": "proj", "d": "Pyro 工程：Billowy 积云的解算与体积着色、火盆火焰的发射源设计，以及把 Sparse Pyro 展开为微解算器树的学习工程。", "it": [["Billowy Cloud 积云", "billowy-cloud"], ["发射源实践", "pyro-emitter"], ["Sparse Pyro 平铺成一棵微解算器树（未完成）", "pyro-flatten"]]}, {"id": "destroy", "en": "DESTRUCTION", "n": "破碎与建筑", "cat": "proj", "d": "地震破坏的完整流水线、Rebelway 程序化房屋建模、飞船升起时积雪抖落的分层方案。", "it": [["地震破坏", "earthquake"], ["Rebelway 房屋建模笔记", "rebelway-house"], ["飞船从雪地升起：积雪分层方案", "snow-ship"]]}, {"id": "terrain", "en": "TERRAIN", "n": "岩石与地形", "cat": "proj", "d": "按三个尺度拆解参考的岩石建模与河曲侵蚀、地形与 VEX 的交互、在 COP 上以管道模型重写侵蚀。", "it": [["岩石建模与河曲侵蚀", "rock-erosion"], ["terrain 和 VEX 交互", "terrain-vex"], ["COP 地形：管道模型侵蚀与 GPU 改写", "cop-pipe-erosion"]]}, {"id": "crowd", "en": "CROWD", "n": "群体（鱼群工程）", "cat": "proj", "d": "POP 群体行为的几种实现，用于鱼群工程：Steer 规则、Attract 的 Cluster、Flock、crowd solver。", "it": [["POP Steer", "pop-steer"], ["POP Attract", "pop-attract"], ["POP Flock", "pop-flock"], ["crowd solver", "crowd-solver"]]}, {"id": "motion", "en": "MOTION", "n": "粒子与运动", "cat": "tip", "d": "粒子速度的来源与平滑：加速度平滑、碰撞速度、Trail 的差分方式、速度缩放后的运动模糊匹配，以及以 FLIP 涡度驱动碎块旋转。", "it": [["用加速度让粒子模拟更平滑", "accel-smooth"], ["计算碰撞速度", "collision-velocity"], ["Trail", "trail"], ["速度场缩放后如何匹配运动模糊", "velocity-scale-blur"], ["FLIP 涡度驱动刚体旋转", "vorticity-rbd-spin"]]}, {"id": "fluidtip", "en": "FLUID TIPS", "n": "流体与气体技巧", "cat": "tip", "d": "FLIP 与海面的做法：变密度气泡、海面泡沫的三种做法、VDB 优化海面速度场、Surface Extrapolation 调参、纯节点压力投影、FLIP 精度来源、VEX 复现 reseeding。", "it": [["变密度 FLIP 气泡", "bubbles"], ["海面泡沫：叠加贴图、模拟与程序三法", "foam-overlay"], ["VDB 优化 Ocean Layer 的 Velocity Field", "ocean-vdb-velocity"], ["Surface Extrapolation 调参经验", "surface-extrapolation"], ["纯节点的压力投影教学网络", "pressure-node-net"], ["FLIP 精度由谁决定：两个验证小实验", "flip-resolution"], ["VEX 三个 wrangle 复现 reseeding（待验证）", "vex-reseeding"]]}, {"id": "pyrotip", "en": "PYRO TIPS", "n": "Pyro 技巧", "cat": "tip", "d": "Pyro 的调参与渲染：改精度后需要重调的参数、各场对应的体积分布函数、速度采样方式、Advection Reflection 档位。", "it": [["Pyro 改精度后的参数重调", "pyro-res-retune"], ["Pyro 体积着色：各场接哪个分布函数", "pyro-shading"], ["Sparse Pyro 速度采样：SOP Pyro 的限制与切到 Faces 的方法", "pyro-vel-sampling"], ["Advection Reflection 档位选择", "adv-reflection"]]}, {"id": "constraint", "en": "CONSTRAINTS", "n": "约束与破碎技巧", "cat": "tip", "d": "把 Vellum 与 Bullet 拆回 SOP 层观察、Detangle、自定义约束、Point Cloud 搜索生成约束线、interior 内部面；SOP 版 Bullet 修改约束的入口、碰撞精度、模拟后关键帧；Vellum 约束的选择与调参。", "it": [["交错之地", "jiaocuo"], ["Detangle", "detangle"], ["自定义约束", "custom-constraint"], ["约束线生成：点云搜索", "constraint-lines"], ["interior 内部", "interior"], ["SOP 版 RBD Bullet Solver：每步改约束的入口与断裂时机", "rbd-sop-hooks"], ["Bullet 碰撞精度：凸分解、手做代理与 padding", "bullet-collision"], ["Bullet 模拟后的动画后处理与 K 帧", "bullet-post-anim"], ["Vellum 约束的场景用法与组合", "vellum-usage"], ["Vellum 调参对号、诊断与核对", "vellum-tuning"]]}, {"id": "tools", "en": "PIPELINE", "n": "预览与流程", "cat": "tip", "d": "拍屏流程、FLIP 粒子预览着色、缓存导图、视口与界面快捷键、VEX 片段与 Point Cloud 邻域写法、Nuke 迁移到 COP、Solaris 的 Flatten 与 kind。", "it": [["拍屏流程", "flipbook"], ["FLIP 粒子预览着色：速度 + 涡度 → 深蓝/白色带", "flip-preview-color"], ["缓存导图", "cache-map"], ["Viewport & Interface", "viewport"], ["VEX 片段", "vex-snippets"], ["点云邻域技巧：自定义过滤、到达时间蔓延、pcopen 提速", "pc-neighbor-tips"], ["离原点精度：现象与自测", "origin-precision"], ["Nuke 到 COP：迁移差异与 COP 的任务范围", "nuke-to-cop"], ["Solaris：Flatten 放在哪，Graft Branches 的 kind", "solaris-flatten"]]}, {"id": "research", "en": "RESEARCH", "n": "调研", "cat": "res", "d": "性能与数据实测：COP 地形节点耗时、Advection Reflection、FLIP 与 APIC、H22 求解器的 CPU / GPU 对比、Point Cloud 查询函数与自写空间结构基准。", "it": [["COP 地形性能实测", "cop-terrain"], ["Advection Reflection 实测与验证方法", "adv-reflection-test"], ["FLIP 与 APIC 本机基准", "flip-apic-bench"], ["Houdini 22 求解器 CPU / GPU 异构实测", "h22-cpu-gpu"], ["点云查询函数实测：nearpoints / pcfind / pcopen / pgfind", "pc-query-bench"], ["自写空间结构 C++ 基准：均匀网格 / KD 树 / BVH", "spatial-cpp-bench"]]}];
+const E=[["water", "fluidtip", "FLIP 液体"], ["water", "motion", "粒子速度"], ["water", "terrain", "瀑布的岩石摆放"], ["fire", "destroy", "破坏生烟尘"], ["destroy", "constraint", "约束网络与断裂"], ["terrain", "research", "COP 地形"], ["tools", "research", "VEX 与 OpenCL"], ["crowd", "tools", "鱼群拍屏"], ["fluidtip", "tools", "FLIP 预览着色"], ["fluidtip", "research", "FLIP 与 Pyro 实测"], ["fire", "pyrotip", "Pyro 参数"], ["pyrotip", "fluidtip", "气体求解"], ["pyrotip", "research", "Advection Reflection"], ["motion", "constraint", "刚体运动"]];
+const PE=[["adv-reflection", "adv-reflection-test"], ["cop-pipe-erosion", "cop-terrain"], ["detangle", "jiaocuo"], ["foam-overlay", "ocean-sopflip"], ["ocean-sopflip", "solaris-flatten"], ["pc-neighbor-tips", "pc-query-bench"]];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const by={};C.forEach(c=>by[c.id]=c);const COL={};
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('g'),tip=document.getElementById('tip');
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const W=1000,H=640,CX=W/2,CY=H/2;
+const nodes=[],idx={},edges=[];
+C.forEach((c,i)=>{const a=i/C.length*Math.PI*2-Math.PI/2;const n={id:'#'+c.id,hub:true,c,lab:c.n,x:CX+Math.cos(a)*250,y:CY+Math.sin(a)*190,vx:0,vy:0,m:4};nodes.push(n);idx[n.id]=n});
+C.forEach(c=>c.it.forEach(t=>{const h=idx['#'+c.id],id='p/'+t[1]+'.html';const n={id,hub:false,c,lab:t[0],x:h.x+(rnd()-.5)*80,y:h.y+(rnd()-.5)*80,vx:0,vy:0,m:1};nodes.push(n);idx[id]=n;edges.push({a:h,b:n,L:46,k:.1,t:'h'})}));
+PE.forEach(e=>{const a=idx['p/'+e[0]+'.html'],b=idx['p/'+e[1]+'.html'];if(a&&b)edges.push({a,b,L:a.c===b.c?70:120,k:a.c===b.c?.03:.012,t:'p'})});
+E.forEach(e=>{const a=idx['#'+e[0]],b=idx['#'+e[1]];edges.push({a,b,L:230,k:.02,t:'b',lab:e[2]})});
+const nb=new Map(nodes.map(n=>[n,new Set([n])]));edges.forEach(e=>{nb.get(e.a).add(e.b);nb.get(e.b).add(e.a)});
+nodes.forEach(n=>{const d=nb.get(n).size-1;n.r=n.hub?5+Math.sqrt(n.c.it.length)*1.3:1.8+Math.sqrt(d)*.55});
+const view=mk('g',{class:'vw'},svg),gl=mk('g',{},view),gb=mk('g',{},view),gn=mk('g',{},view),gt=mk('g',{},view);
+edges.forEach(e=>{e.el=mk('line',{class:'lk '+e.t},e.t==='b'?gb:gl);if(e.lab){e.tx=mk('text',{class:'el','text-anchor':'middle'},gt);e.tx.textContent=e.lab}});
+nodes.forEach(n=>{const a=mk('a',{class:n.hub?'nd hub':'nd pg',href:n.hub?n.id:n.id,'aria-label':n.hub?n.lab+'，'+n.c.it.length+' 篇':n.lab},gn);n.el=a;n.ci=mk('circle',{r:n.r},a);
+n.tl=mk('text',{class:'nl','text-anchor':'middle',y:n.r+(n.hub?15:11)},a);n.tl.textContent=n.lab});
+let k=1,tx=0,ty=0,alpha=1,run=false,drag=null,hov=null;
+function apply(){view.setAttribute('transform',`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${k.toFixed(3)})`);svg.style.setProperty('--k',k);svg.classList.toggle('zin',k>1.5)}
+function draw(){edges.forEach(e=>{e.el.setAttribute('x1',e.a.x.toFixed(1));e.el.setAttribute('y1',e.a.y.toFixed(1));e.el.setAttribute('x2',e.b.x.toFixed(1));e.el.setAttribute('y2',e.b.y.toFixed(1));if(e.tx){e.tx.setAttribute('x',((e.a.x+e.b.x)/2).toFixed(1));e.tx.setAttribute('y',((e.a.y+e.b.y)/2-4).toFixed(1))}});
+nodes.forEach(n=>n.el.setAttribute('transform',`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`))}
+function tick(){const N=nodes.length;
+for(let i=0;i<N;i++){const p=nodes[i];for(let j=i+1;j<N;j++){const o=nodes[j];let dx=p.x-o.x,dy=p.y-o.y,d2=dx*dx+dy*dy;if(d2>160000)continue;if(d2<1){dx=rnd()-.5;dy=rnd()-.5;d2=1}
+const d=Math.sqrt(d2),f=(p.hub&&o.hub?9000:p.hub||o.hub?500:260)/d2*alpha,fx=dx/d*f,fy=dy/d*f;p.vx+=fx/p.m;p.vy+=fy/p.m;o.vx-=fx/o.m;o.vy-=fy/o.m;
+const mn=p.r+o.r+3;if(d<mn){const s=(mn-d)/d*.5;p.vx+=dx*s/p.m;p.vy+=dy*s/p.m;o.vx-=dx*s/o.m;o.vy-=dy*s/o.m}}}
+edges.forEach(e=>{const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,d=Math.hypot(dx,dy)||1,f=(d-e.L)*e.k*alpha,fx=dx/d*f,fy=dy/d*f;e.a.vx+=fx/e.a.m;e.a.vy+=fy/e.a.m;e.b.vx-=fx/e.b.m;e.b.vy-=fy/e.b.m});
+nodes.forEach(n=>{n.vx+=(CX-n.x)*.003*alpha;n.vy+=(CY-n.y)*.0045*alpha;if(n===drag){n.vx=n.vy=0;return}n.vx*=.62;n.vy*=.62;n.x+=n.vx;n.y+=n.vy});
+alpha=Math.max(alpha*.985,drag?.3:0)}
+function loop(){tick();draw();if(alpha>.02||drag)requestAnimationFrame(loop);else run=false}
+const go=a=>{alpha=Math.max(alpha,a);if(!run){run=true;requestAnimationFrame(loop)}};
+for(let i=0;i<260;i++)tick();alpha=.25;
+function fit(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;nodes.forEach(n=>{x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x);y1=Math.max(y1,n.y)});
+k=Math.min((W-80)/(x1-x0),(H-80)/(y1-y0),1.3);tx=W/2-k*(x0+x1)/2;ty=H/2-k*(y0+y1)/2;apply()}
+draw();fit();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)go(.25);
+const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+const toW=p=>({x:(p.x-tx)/k,y:(p.y-ty)/k});
+function hl(n){hov=n;svg.classList.toggle('hov',!!n);const s=n?nb.get(n):null;nodes.forEach(p=>{p.el.classList.toggle('on',!!s&&s.has(p));p.el.classList.toggle('me',p===n)});
+edges.forEach(e=>{const on=!!n&&(e.a===n||e.b===n);e.el.classList.toggle('on',on);e.tx&&e.tx.classList.toggle('on',on)});
+if(n&&!n.hub){tip.textContent=n.c.n+' · '+n.lab;tip.hidden=false}else if(n){tip.textContent=n.lab+' · '+n.c.it.length+' 篇';tip.hidden=false}else tip.hidden=true}
+const ptrs=new Map();let pan=null,pinch=null,moved=false;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,pt(e));moved=false;
+if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k,tx,ty,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};drag=null;pan=null;return}
+const a=e.target.closest('.nd');const p=pt(e);
+if(a){e.preventDefault();drag=nodes.find(n=>n.el===a);const w=toW(p);drag.ox=drag.x-w.x;drag.oy=drag.y-w.y;drag.sx=p.x;drag.sy=p.y;hl(drag);go(.3)}
+else pan={x:p.x,y:p.y,tx,ty}});
+svg.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=pt(e);ptrs.set(e.pointerId,p);
+if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),nk=Math.min(Math.max(pinch.k*d/pinch.d,.4),5);tx=pinch.cx-(pinch.cx-pinch.tx)*nk/pinch.k;ty=pinch.cy-(pinch.cy-pinch.ty)*nk/pinch.k;k=nk;apply();moved=true;return}
+if(drag){if(Math.hypot(p.x-drag.sx,p.y-drag.sy)>3)moved=true;const w=toW(p);drag.x=w.x+drag.ox;drag.y=w.y+drag.oy;draw()}
+else if(pan){if(Math.hypot(p.x-pan.x,p.y-pan.y)>3)moved=true;tx=pan.tx+p.x-pan.x;ty=pan.ty+p.y-pan.y;apply()}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag){const d=drag;drag=null;if(!moved){if(d.hub)location.hash=d.c.id;else location.href=d.id}hl(null);go(.1)}pan=null};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('click',e=>{if(e.target.closest('.nd'))e.preventDefault()},true);
+svg.addEventListener('wheel',e=>{e.preventDefault();const p=pt(e),nk=Math.min(Math.max(k*Math.exp(-e.deltaY*.0015),.4),5);tx=p.x-(p.x-tx)*nk/k;ty=p.y-(p.y-ty)*nk/k;k=nk;apply()},{passive:false});
+nodes.forEach(n=>{n.el.addEventListener('pointerenter',()=>{if(!drag&&!pan)hl(n)});n.el.addEventListener('pointerleave',()=>{if(!drag)hl(null)});n.el.addEventListener('focus',()=>hl(n));n.el.addEventListener('blur',()=>hl(null));
+n.el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(n.hub)location.hash=n.c.id;else location.href=n.id}})});
+document.getElementById('fit').addEventListener('click',()=>{fit()});
+document.getElementById('zi').addEventListener('click',()=>{const nk=Math.min(k*1.3,5);tx=W/2-(W/2-tx)*nk/k;ty=H/2-(H/2-ty)*nk/k;k=nk;apply()});
+document.getElementById('zo').addEventListener('click',()=>{const nk=Math.max(k/1.3,.4);tx=W/2-(W/2-tx)*nk/k;ty=H/2-(H/2-ty)*nk/k;k=nk;apply()});
+
+const CAT={proj:'工程项目',tip:'技巧',res:'调研'};
+const CATD={proj:'完成或计划中的工程，每个工程一篇或数篇。',tip:'可迁移到其他镜头的固定做法。',res:'性能与数据实测。'};
+const mod=c=>{const nbs=E.filter(e=>e[0]===c.id||e[1]===c.id).map(e=>{const o=by[e[0]===c.id?e[1]:e[0]];return `<a href="#${o.id}">${esc(o.n)}</a>（${esc(e[2])}）`});
+return `<article class="mod" id="${c.id}"><div class="tab">${c.en}</div><div class="box">
+<h3>${esc(c.n)}</h3><p class="desc">${esc(c.d)}</p>
+${nbs.length?`<p class="links">连着：${nbs.join('、')}</p>`:''}
+<ul class="its">${c.it.map(t=>`<li><a href="p/${t[1]}.html">${esc(t[0])}</a></li>`).join('')}</ul>
+</div></article>`};
+document.getElementById('hall').innerHTML=Object.keys(CAT).map(k=>{const cs=C.filter(c=>c.cat===k);const n=cs.reduce((s,c)=>s+c.it.length,0);
+return `<section class="cat"><h2>${esc(CAT[k])}<small>${n} 篇</small></h2><p>${esc(CATD[k])}</p><div class="hall">${cs.map(mod).join('')}</div></section>`}).join('');
+if(location.hash){const t=document.getElementById(location.hash.slice(1));t&&t.scrollIntoView()}
+}
+</script>
+</body>
+</html>
