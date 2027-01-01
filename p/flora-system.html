@@ -123,7 +123,7 @@ figcaption{color:var(--mute)}
 <article>
 <p>Flora_system 用一条 <code>flora_component</code> 子组件链描述植物的分级结构，再由 <code>solver</code> 子网按代迭代生长：每代固定七步，从决定长什么、怎么长，到长出新段、推进一代、粗细、剪枝、清理。下图对应 v023 版本，循环 65 代。</p>
 <figure><a href="img/flora-structure-1.webp"><img src="img/flora-structure-1.webp" alt="Flora 组件链与生长循环结构图" loading="lazy"></a>
-<figcaption>组件链、solver 准备、每代七步的生长循环与出 mesh路径（v023）。点图看原尺寸。</figcaption>
+<figcaption>组件链、solver 准备、每代七步的生长循环与出 mesh 路径（v023）。点图看原尺寸。</figcaption>
 </figure>
 <p class="pend">待核对：节点细节尚未对照 Flora_system 工程文件。</p>
 <h2 id="组件链与模块表">组件链与模块表</h2>
@@ -145,7 +145,7 @@ figcaption{color:var(--mute)}
 <tr><td><code>set_attributes1</code></td><td>每根 module 放一个起点，输出 spawnpoints</td></tr>
 <tr><td><code>masterstem</code>（<code>line1</code>）</td><td>单位线段 start / end，输出 masterstem</td></tr>
 </tbody></table></div>
-<p>以上结果每代读取。可选输入还有速度场、物体与多根点云；多根时把起点复制到点云上。</p>
+<p>以上结果每代读取。可选输入还有速度场、物体与多根 Point Cloud；多根时把起点复制到 Point Cloud 上。</p>
 <h2 id="生长循环">生长循环：每代七步</h2>
 <p><code>solver</code> 子网 repeat × generations。每步之间靠点属性传递状态，表中最后一列是该步交给下一步的关键属性。</p>
 <div class="tw"><table>
@@ -167,7 +167,7 @@ figcaption{color:var(--mute)}
 <li><b>快速预览</b>：<code>PE_preview_sweep</code>，每条边一个 tube 实例。</li>
 <li><b>正式 mesh</b>：<code>PE_Flora_Sweep</code>，两路输出，内部依次为 <code>Restructure_Edges</code>（dist → 连续 polyline、level）、<code>PE_Multicarve</code>（按属性阈值切，得到 keep 组）、<code>PE_Auto_Remap</code>（width / dist → particle scale）、<code>sweep</code> → <code>Carved_Stems</code>（keep 部分生成 mesh，其余标记 meshed）。</li>
 </ul>
-<p>v023 没有用这条出 mesh路径：骨架、粗细与 mesh都在 solver 之后自建。</p>
+<p>v023 没有用这条出 mesh 路径：骨架、粗细与 mesh 都在 solver 之后自建。</p>
 </article>
 <nav class="pn"><a href="cop-pipe-erosion.html"><span>← 15</span>COP 地形：管道模型侵蚀与 GPU 改写</a><a class="n" href="fish-school.html"><span>17 →</span>鱼群工程：胶囊防穿插与拥挤摆尾</a></nav>
 </main>
