@@ -160,7 +160,9 @@ figcaption{color:var(--mute)}
 <h2 id="渲染设置">渲染设置</h2>
 <p><code>karmarenderproperties</code>：Karma CPU，1280×720，每像素 9 个采样，路径追踪 128，光源采样用 light tree，开运动模糊，OIDN 降噪（以 albedo 和 normal 辅助），OCIO 显示 sRGB、视图 Un-tone-mapped；输出到 <code>$HIP/render/$HIPNAME.$OS.$F4.exr</code>，由 <code>usdrender_rop</code> 提交。</p>
 <h2 id="重建脚本">重建脚本</h2>
-<p><code>rebuild_lighting.py</code> 在 hython 里按原样重建整个网络，包括节点、连线、参数、表达式与标记。</p>
+<p><a href="files/rebuild_lighting.py" download><code>rebuild_lighting.py</code></a> 在 hython 里按原样重建整个网络，包括节点、连线、参数、表达式与标记。后台运行：</p>
+<pre><code>hython rebuild_lighting.py lighting_rebuild_v001.hip</code></pre>
+<p>每一步失败都会记录下来而不中断，结束时打印失败清单。</p>
 <p class="pend">待验证：脚本尚未在 Houdini 中实际运行；运行后查看脚本末尾输出的失败清单。</p>
 </article>
 <nav class="pn"><a href="solaris-flatten.html"><span>← 56</span>Solaris：Flatten 放在哪，Graft Branches 的 kind</a><a class="n" href="cop-terrain.html"><span>58 →</span>COP 地形性能实测</a></nav>
