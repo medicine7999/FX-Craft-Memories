@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solaris 桌面静物布光模板 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#tools">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="solaris-flatten.html" aria-label="上一篇">←</a><a href="cop-terrain.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>57</b>　预览与流程　·　技巧</div><h1>Solaris 桌面静物布光模板</h1></div>
+<article>
+<p>一套约 1 米见方的 Solaris 桌面静物布光模板：弯起的无缝背景板上散布刻了面板槽的小方块，中间悬一团玻璃球；六盏面光加一台物理镜头相机，Karma CPU 渲染。冷补光与暖轮廓光的对比由 <code>lightmixer</code> 分组染色完成，灯本身都是白光。工程 lighting.hip 以 Houdini 20.5.654 保存。</p>
+<h2 id="场景几何">场景几何</h2>
+<p>几何在 <code>sopcreate</code> 节点 scene 里建，三组 merge 后输出。</p>
+<ul>
+<li><b>背景板 floor</b>：2×2、50×50 的 <code>grid</code>，沿纵向 <code>bend</code> 39.8 度形成无缝弯角。</li>
+<li><b>方块 box</b>：1 单位 <code>box</code>，先 <code>polyextrude</code> 内缩 0.052，再对每个面向内推 0.035、内缩 0.002 做出面板槽，<code>polybevel</code> 0.001 倒微角，上移 0.5 坐在地面；在背景板上用 <code>attribpaint</code> 画一张覆盖率属性，<code>scatteralign</code> 按覆盖率散点（seed 7，uniform scale 0.1，绕 normal 随机旋转 0 至 180 度），<code>copytopoints</code> 复制方块。</li>
+<li><b>玻璃球 spheres</b>：半径 0.5、缩放 0.2 的 <code>sphere</code> 转成雾体积，在内部 <code>scatter</code> 10 个点并 relax；<code>attribwrangle</code> 给每点 particle scale = fit01(rand(point number), 0.2, 0.7)，复制小球后整体旋转到画面位置。</li>
+</ul>
+<h2 id="stage-层级与材质">Stage 层级与材质</h2>
+<p>/shot/geometry 放几何：<code>primitive</code> 建 Xform，<code>graftbranches</code> 把 SOP 结果接到下面，<code>filecache</code> 从磁盘读缓存。<code>materiallibrary</code> 把 FLOOR 绑到 floor、BASIC 绑到 box、GLASS 绑到 spheres；相机放在 /shot/cameras，灯光经 <code>graftbranches</code> 接到 /shot 下。三个材质都是 MaterialX standard surface。</p>
+<div class="tw"><table>
+<thead><tr><th>材质</th><th>设置</th></tr></thead>
+<tbody>
+<tr><td>FLOOR</td><td>底色 0.099 深灰。specular roughness：object space 的 position × 4.8 进一层 unified noise，经 0.08 至 1 的 ramp 映射成粗糙度，高光因此斑驳。bump：position × 48.8 的 noise 先乘同一条粗糙度 ramp，再加 position × 188.8、输出上限 0.2 的一层，bump scale 0.005，越粗糙处起伏越明显</td></tr>
+<tr><td>BASIC</td><td>纯黑底色，specular roughness 0.624 的哑光黑，方块靠轮廓光勾边</td></tr>
+<tr><td>GLASS</td><td>关掉 base，transmission 1，specular roughness 0，透射色偏冷（0.90, 0.94, 1.0）</td></tr>
+</tbody></table></div>
+<h2 id="相机">相机</h2>
+<p><code>camera1</code> 位于主体正前方略高处，朝背景方向看：对焦距离 0.632，光圈 f/3.2，horizontal aperture 41.42。挂 Karma 物理镜头着色器 <code>kma_physicallens</code>：五边形光圈（旋转 77.8 度）做多边形散景，二次型场曲 −0.01，色差 0.01，镜头曝光 0.803，暗角 1。<code>camera3</code>、<code>camera4</code> 是备用机位，<code>switch</code> 默认走 <code>camera1</code>。</p>
+<h2 id="灯光">灯光</h2>
+<p>六盏灯挂在 /lights 下，除 SPOT_BG 是圆盘光外都是矩形面光。</p>
+<div class="tw"><table>
+<thead><tr><th>灯</th><th>位置与作用</th><th>参数</th></tr></thead>
+<tbody>
+<tr><td>RIM_L</td><td>主体后方左侧，轮廓光，细长条</td><td>0.5×2，曝光 5.84，锥角 18.4 度</td></tr>
+<tr><td>RIM_R</td><td>主体后方右侧，轮廓光，用命中点和阴影目标点定位</td><td>0.69×0.98，曝光 8.87</td></tr>
+<tr><td>SPOT_BG</td><td>主体正上方偏后，斜打背景板，给背景一块亮斑</td><td>圆盘半径 0.1，曝光 7.88，锥角 56.1 度，锥边柔化 0.372</td></tr>
+<tr><td>FILL_FRONT</td><td>相机一侧正面，竖条补光，最弱的一盏</td><td>高 3，曝光 2.64</td></tr>
+<tr><td>BOX_FILL_L</td><td>前左方，专门挑亮方块</td><td>曝光 6.72，锥角 15 度，柔化 0.179</td></tr>
+<tr><td>FILL_ENV</td><td>顶上约 5.4 米朝下，压一层整体环境</td><td>曝光 8，锥角 90 度</td></tr>
+</tbody></table></div>
+<h2 id="lightmixer-分组">lightmixer 分组</h2>
+<ul>
+<li><b>FILL_LIGHTS</b>：三盏补光，整体染蓝（0.29, 0.54, 1.0），强度乘 0.293，曝光 −1.589。</li>
+<li><b>RIM</b>：轮廓光（成员未在工程里列出，按命名应为 RIM_L 与 RIM_R），染暖色（1.0, 0.80, 0.78），强度乘 0.685，曝光 −0.353；RIM_R 单独再乘 1.891。</li>
+</ul>
+<h2 id="渲染设置">渲染设置</h2>
+<p><code>karmarenderproperties</code>：Karma CPU，1280×720，每像素 9 个采样，路径追踪 128，光源采样用 light tree，开运动模糊，OIDN 降噪（以 albedo 和 normal 辅助），OCIO 显示 sRGB、视图 Un-tone-mapped；输出到 <code>$HIP/render/$HIPNAME.$OS.$F4.exr</code>，由 <code>usdrender_rop</code> 提交。</p>
+<h2 id="重建脚本">重建脚本</h2>
+<p><code>rebuild_lighting.py</code> 在 hython 里按原样重建整个网络，包括节点、连线、参数、表达式与标记。</p>
+<p class="pend">待验证：脚本尚未在 Houdini 中实际运行；运行后查看脚本末尾输出的失败清单。</p>
+</article>
+<nav class="pn"><a href="solaris-flatten.html"><span>← 56</span>Solaris：Flatten 放在哪，Graft Branches 的 kind</a><a class="n" href="cop-terrain.html"><span>58 →</span>COP 地形性能实测</a></nav>
+</main>
+
+</body>
+</html>

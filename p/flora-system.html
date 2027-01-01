@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flora_system：组件链与生长循环 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#flora">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="cop-pipe-erosion.html" aria-label="上一篇">←</a><a href="fish-school.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>16</b>　植物生长　·　工程项目</div><h1>Flora_system：组件链与生长循环</h1></div>
+<article>
+<p>Flora_system 用一条 <code>flora_component</code> 子组件链描述植物的分级结构，再由 <code>solver</code> 子网按代迭代生长：每代固定七步，从决定长什么、怎么长，到长出新段、推进一代、粗细、剪枝、清理。下图对应 v023 版本，循环 65 代。</p>
+<figure><a href="img/flora-structure-1.webp"><img src="img/flora-structure-1.webp" alt="Flora 组件链与生长循环结构图" loading="lazy"></a>
+<figcaption>组件链、solver 准备、每代七步的生长循环与出 mesh路径（v023）。点图看原尺寸。</figcaption>
+</figure>
+<p class="pend">待核对：节点细节尚未对照 Flora_system 工程文件。</p>
+<h2 id="组件链与模块表">组件链与模块表</h2>
+<p>八个 <code>flora_component</code> 串成一条链：<code>stem</code> → <code>branch</code> → <code>branch_split</code> → <code>twigs</code> → <code>twigs2</code> → <code>twigs3</code> → <code>twigs4</code> → <code>twigs5</code>，子组件接父组件的输出，链末输出一张模块表（8 个 prim）。</p>
+<ul>
+<li><b>模块表约定</b>：一个 prim 是一个 module，即组件树里的一个位置；prim 上的 point 是 component，即一套参数。父级由 <code>parent_ID = min(primpoints) − relativeparent − 1</code> 反推，点上还带 <code>orphan</code>、<code>parent</code>、<code>relativeparent</code>。</li>
+<li><b><code>flora_select</code></b>（可选）：按规则重选组件。它是一个 prim 上挂多个 point，所以必须接在子组件的最后一个输入。</li>
+<li><b><code>flora_control</code></b>（可选）：参数覆盖规则，提供 <code>controlnodename</code>、<code>ramp_keys</code>、<code>ramp_values</code>，组件按名字引用。solver 的 Control Nodes 只读 <code>objpath1</code>、<code>objpath2</code> 两项。</li>
+</ul>
+<h2 id="solver-准备">solver 准备（进循环前）</h2>
+<div class="tw"><table>
+<thead><tr><th>节点</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><code>set_module_ID</code></td><td>module_ID，规则列表</td></tr>
+<tr><td><code>primitivewrangle1</code></td><td>parent_ID，按偏移反推</td></tr>
+<tr><td><code>set_component_ID</code></td><td>component_ID，规则列表</td></tr>
+<tr><td><code>set_parameter_ID</code></td><td>control 规则 → parameter_ID</td></tr>
+<tr><td><code>IN_parms</code></td><td>seed、length、widthscale、up</td></tr>
+<tr><td><code>set_attributes1</code></td><td>每根 module 放一个起点，输出 spawnpoints</td></tr>
+<tr><td><code>masterstem</code>（<code>line1</code>）</td><td>单位线段 start / end，输出 masterstem</td></tr>
+</tbody></table></div>
+<p>以上结果每代读取。可选输入还有速度场、物体与多根点云；多根时把起点复制到点云上。</p>
+<h2 id="生长循环">生长循环：每代七步</h2>
+<p><code>solver</code> 子网 repeat × generations。每步之间靠点属性传递状态，表中最后一列是该步交给下一步的关键属性。</p>
+<div class="tw"><table>
+<thead><tr><th>步骤</th><th>主要节点与做法</th><th>传出</th></tr></thead>
+<tbody>
+<tr><td>① 决定长什么<br><code>module_logic</code></td><td><code>module_spawnlogic</code>：family 取 child(0) 或 clone(1)，按 maxgenerations 限代；<code>spawn_modules</code>：有多个 module 时复制生长点，没有则标 dead；<code>select_logic</code>：parentplane → roll → 按 weight_list 选组件</td><td>sp_module_ID、sp_type、sp_component_ID</td></tr>
+<tr><td>② 决定怎么长<br><code>component_logic</code></td><td><code>component_spawn_logic</code>：spawnoffset、spawnfrequency、percentage；<code>prebranch_logic</code>：twist、lengthscale → cluster_logic → 分枝；<code>simulate</code> 子网：向触性、向光性、平衡三项合成各向性方向；<code>rotate_branches</code>：cone → kickback → 向性合成 → 长度随机</td><td>up、normal、lengthactual、spawnpoints（筛后）</td></tr>
+<tr><td>③ 长出新段<br><code>spawn_components</code></td><td><code>copytopoints2</code>：单位线段 × lengthactual，按 normal 与 up 定向</td><td>start、end、temp_id</td></tr>
+<tr><td>④ 推进一代<br><code>update_attribs</code></td><td>起点记父点，终点留作下一代生长点</td><td>edge_transport_parent、growth_endpoint</td></tr>
+<tr><td>⑤ 粗细<br><code>Set_stem_radius</code></td><td><code>pointwrangle_remap_width</code>：枝端 = 1，沿网络反向累加，归一后乘基准宽</td><td>width、class</td></tr>
+<tr><td>⑥ 剪枝<br><code>Prune</code></td><td><code>attribwrangle2</code> 按概率删点 → <code>delete_small_parts</code></td><td>剪后的骨架</td></tr>
+<tr><td>⑦ 清理<br><code>attribdelete1</code></td><td>只留入口属性与 ao，回到 feedback</td><td>—</td></tr>
+</tbody></table></div>
+<p>循环结束输出骨架线段（每段 2 点）和全部 spawnpoint 属性。v023 里 <code>attribdelete1</code> 改接 <code>update_attribs</code>，⑤ 粗细与 ⑥ 剪枝两步被绕过，不生效。</p>
+<p>生长点的状态全部放在点属性上：current_module_ID、current_component_ID、current_generation、normal、up、length、dist、height、random01；control 规则以这些属性为驱动量。</p>
+<h2 id="输出与出 mesh">输出与出 mesh</h2>
+<ul>
+<li><b>主输出</b>：<code>pointwrangle</code> 写 componentname 与 color diffuse（按 component_ID 着色），<code>groupsfromname</code> → <code>output0</code> 输出骨架线段，带 width 与 color diffuse。</li>
+<li><b>快速预览</b>：<code>PE_preview_sweep</code>，每条边一个 tube 实例。</li>
+<li><b>正式 mesh</b>：<code>PE_Flora_Sweep</code>，两路输出，内部依次为 <code>Restructure_Edges</code>（dist → 连续 polyline、level）、<code>PE_Multicarve</code>（按属性阈值切，得到 keep 组）、<code>PE_Auto_Remap</code>（width / dist → particle scale）、<code>sweep</code> → <code>Carved_Stems</code>（keep 部分生成 mesh，其余标记 meshed）。</li>
+</ul>
+<p>v023 没有用这条出 mesh路径：骨架、粗细与 mesh都在 solver 之后自建。</p>
+</article>
+<nav class="pn"><a href="cop-pipe-erosion.html"><span>← 15</span>COP 地形：管道模型侵蚀与 GPU 改写</a><a class="n" href="fish-school.html"><span>17 →</span>鱼群工程：胶囊防穿插与拥挤摆尾</a></nav>
+</main>
+
+</body>
+</html>

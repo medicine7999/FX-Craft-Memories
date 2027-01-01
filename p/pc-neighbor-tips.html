@@ -119,7 +119,7 @@ figcaption{color:var(--mute)}
 <body>
 <nav class="bar"><div class="col in"><a href="../index.html#tools">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="vex-snippets.html" aria-label="上一篇">←</a><a href="origin-precision.html" aria-label="下一篇">→</a></div></nav>
 <main class="col">
-<div class="top"><div class="lbl"><b>51</b>　预览与流程　·　技巧</div><h1>点云邻域技巧：自定义过滤、到达时间蔓延、pcopen 提速</h1></div>
+<div class="top"><div class="lbl"><b>53</b>　预览与流程　·　技巧</div><h1>点云邻域技巧：自定义过滤、到达时间蔓延、pcopen 提速</h1></div>
 <article>
 <p>几个查询函数的实测对比见 <a href="pc-query-bench.html">点云查询函数实测</a>。结论是 SOP 和 Solver 里默认用 <code>nearpoints</code> / <code>pcfind</code> 加手写核，结果相同且快一倍多；<code>pcopen</code> 系列只在需要 <code>pcopenlod</code>、渲染端 Point Cloud 工作流或 .pc 文件时使用。</p>
 <h2 id="自定义过滤-includenfilter.h">自定义过滤 include：nfilter.h</h2>
@@ -196,7 +196,7 @@ pcclose(h);</code></pre>
 <p>每个点自带半径（particle scale）的查询只有 <code>pcfind_radius</code> 能直接做。近似替代：用最大半径查，再按 d &lt; 邻居的 particle scale 过滤；点大小差异很大时很慢。</p>
 
 </article>
-<nav class="pn"><a href="vex-snippets.html"><span>← 50</span>VEX 片段</a><a class="n" href="origin-precision.html"><span>52 →</span>离原点精度：现象与自测</a></nav>
+<nav class="pn"><a href="vex-snippets.html"><span>← 52</span>VEX 片段</a><a class="n" href="origin-precision.html"><span>54 →</span>离原点精度：现象与自测</a></nav>
 </main>
 
 </body>

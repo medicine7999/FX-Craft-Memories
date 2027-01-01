@@ -115,9 +115,9 @@ figcaption{color:var(--mute)}
 </style>
 </head>
 <body>
-<nav class="bar"><div class="col in"><a href="../index.html#research">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="solaris-flatten.html" aria-label="上一篇">←</a><a href="adv-reflection-test.html" aria-label="下一篇">→</a></div></nav>
+<nav class="bar"><div class="col in"><a href="../index.html#research">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="lighting-template.html" aria-label="上一篇">←</a><a href="adv-reflection-test.html" aria-label="下一篇">→</a></div></nav>
 <main class="col">
-<div class="top"><div class="lbl"><b>55</b>　调研　·　调研</div><h1>COP 地形性能实测</h1></div>
+<div class="top"><div class="lbl"><b>58</b>　调研　·　调研</div><h1>COP 地形性能实测</h1></div>
 <article>
 
 <p>本机实测 2048² 高度场，SOP 和 COP 两边、CPU 和 GPU 两种设备：COP 在 CPU 上整体不比 SOP 慢；很多 SOP 高度场节点根本不走 OpenCL；COP 真正的优势在 GPU 上，轻量节点都在 1 ms 以下、数据一直留在显存。OpenCL 的编译只是第一次用时的一次性开销，磁盘缓存能消掉约 90%。</p>
@@ -669,7 +669,7 @@ draw();
 <p>注意两点。坍塌、AO、扭曲、凹度和曲率这几组，SOP 和 COP 的参数或算法并不等价，横向比较只能看量级；最可靠的是”同一个节点 CPU 对 GPU”和”无缓存对有缓存”这两类对比，前面的耗时柱状图默认就停在”同一个节点 CPU 对 GPU”，也能切到”无缓存对有缓存”。SOP 的 xform 只改变换信息，不重采样，所以几乎是 0 ms。</p>
 
 </article>
-<nav class="pn"><a href="solaris-flatten.html"><span>← 54</span>Solaris：Flatten 放在哪，Graft Branches 的 kind</a><a class="n" href="adv-reflection-test.html"><span>56 →</span>Advection Reflection 实测与验证方法</a></nav>
+<nav class="pn"><a href="lighting-template.html"><span>← 57</span>Solaris 桌面静物布光模板</a><a class="n" href="adv-reflection-test.html"><span>59 →</span>Advection Reflection 实测与验证方法</a></nav>
 </main>
 
 </body>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鱼群工程：胶囊防穿插与拥挤摆尾 · FX Craft Memories</title>
+<style>
+:root{color-scheme:dark;
+--paper:#0a0a0a;--ink:#e6dfcc;--mute:#8f8b80;--faint:#55534d;
+--rule:rgba(230,223,204,.18);--line:rgba(230,223,204,.08);--plane:rgba(255,255,255,.035);
+--g1:rgba(255,255,255,.035);--acc:#d9b38c;--accfill:#cbb489;--accink:#0a0a0a;
+--hov:rgba(217,179,140,.10);--glow:rgba(217,179,140,.35);--link:#e3c9a0;--hin:#7fa8e6;--hbd:#e06d7b;--hfl:#86c9a0}
+
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:60px}
+html body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei","Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+code{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;font-size:.86em;background:var(--plane);padding:.1em .3em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--plane);padding:14px 16px;line-height:1.55;border-left:1px solid var(--rule)}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal}
+mark{background:none;color:var(--acc);font-weight:600;text-shadow:0 0 14px var(--glow)}
+.mono{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace}
+.lbl{font:500 11px/1.4 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:18px;padding:12px 0;font-size:14px}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .sp{flex:1}
+.bar .dim{color:var(--mute)}
+.thm{font:11px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.12em;padding:4px 9px;border:1px solid var(--line);background:none;color:var(--mute);cursor:pointer}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+/* 四角折线 */
+.box{position:relative;padding:20px 22px}
+.box::before,.box::after{content:"";position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;
+--c:var(--rule)}
+.box::before{background:linear-gradient(var(--c),var(--c)) top left/12px 1px,linear-gradient(var(--c),var(--c)) top left/1px 12px,
+linear-gradient(var(--c),var(--c)) top right/12px 1px,linear-gradient(var(--c),var(--c)) top right/1px 12px;background-repeat:no-repeat}
+.box::after{background:linear-gradient(var(--c),var(--c)) bottom left/12px 1px,linear-gradient(var(--c),var(--c)) bottom left/1px 12px,
+linear-gradient(var(--c),var(--c)) bottom right/12px 1px,linear-gradient(var(--c),var(--c)) bottom right/1px 12px;background-repeat:no-repeat}
+.tag{position:absolute;top:-9px;left:20px;background:var(--accfill);color:var(--accink);padding:0 6px;font:600 10.5px/18px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em}
+
+.col{max-width:720px;margin:0 auto;padding:0 22px}
+.top{padding:64px 0 8px}
+.top .lbl b{color:var(--acc);font-weight:600;text-shadow:0 0 12px var(--glow)}
+h1{font-size:clamp(28px,4.6vw,40px);line-height:1.2;margin:14px 0 0;font-weight:700;letter-spacing:-.005em}
+article{padding:4px 0 32px}
+article>p:first-child{font-size:18.5px;line-height:1.75;margin:30px 0 12px;padding:2px 0 2px 18px;border-left:1px solid var(--acc)}
+h2{font-size:21px;line-height:1.35;margin:2.6em 0 .7em;padding-top:18px;border-top:1px solid var(--line);position:relative}
+h2::before{content:"";position:absolute;top:-1px;left:0;width:28px;height:1px;background:var(--acc);box-shadow:0 0 8px var(--glow)}
+h3{font-size:17.5px;margin:1.8em 0 .5em}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;width:100%}
+.tw{overflow-x:auto;margin:1.4em 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule)}
+blockquote{margin:1.4em 0;padding:0 0 0 16px;border-left:1px solid var(--rule);color:var(--mute)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 0 72px;border-top:1px solid var(--line);font-size:15px}
+.pn a{color:var(--ink);text-decoration:none;display:block}
+.pn a:hover{color:var(--acc)}
+.pn span{display:block;font:11px/1.8 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Noto Sans Mono CJK SC",monospace;letter-spacing:.14em;color:var(--mute)}
+.pn .n{text-align:end}
+
+
+</style>
+<style>
+article figure{margin:1.6em 0}article figure img{display:block;max-width:100%;height:auto;margin:0 auto;border:1px solid var(--line)}article figcaption{font-size:13.5px;color:var(--mute);margin-top:8px;text-align:center}.att{font:13px/1.6 ui-monospace,"JetBrains Mono",Menlo,monospace;color:var(--mute);border:1px dashed var(--rule);display:inline-block;padding:4px 10px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.cols figure{margin:0}.svgf svg{display:block;max-width:100%}.ixl{font-weight:600}.ixs{font-size:14px;color:var(--mute)}.pend{border-left:2px solid var(--hbd);padding:6px 12px;color:var(--mute);font-size:14.5px}</style>
+<style id="theme-v2">
+:root{color-scheme:dark;
+--paper:#191919;--ink:#d4d4d2;--head:#f1f1ef;--mute:#9b9a97;--faint:#5f5e5b;
+--rule:rgba(255,255,255,.13);--line:rgba(255,255,255,.07);--plane:rgba(255,255,255,.045);--panel:#202020;
+--g1:rgba(255,255,255,.03);--acc:#ff7369;--accfill:#d9534a;--accink:#ffffff;
+--hov:rgba(255,115,105,.13);--glow:transparent;--link:#e3e3e1;--hin:#5aa3d6;--hbd:#ff7369;--hfl:#4dab9a;
+--code:#ff7369;--codebg:rgba(135,131,120,.18);--prebg:#202020;
+--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+--monof:"SFMono-Regular",ui-monospace,Menlo,Consolas,"JetBrains Mono","Noto Sans Mono CJK SC",monospace}
+
+html{background:var(--paper)}
+html body{background:var(--paper);color:var(--ink);font:16.5px/1.78 var(--sans);letter-spacing:.005em}
+a{color:var(--link);text-decoration:underline;text-decoration-color:var(--faint);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-color:var(--acc);text-decoration-thickness:1px}
+code{font-family:var(--monof);font-size:.85em;color:var(--code);background:var(--codebg);padding:.15em .38em;border-radius:4px}
+pre{background:var(--prebg);border:1px solid var(--line);border-left:1px solid var(--line);border-radius:6px;padding:16px 18px;line-height:1.6}
+pre code{color:var(--ink);background:none;padding:0;border-radius:0;font-size:13.5px}
+mark{color:var(--acc);text-shadow:none;font-weight:600}
+.mono{font-family:var(--monof)}
+.lbl{font:500 13px/1.5 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--mute)}
+.top .lbl b{color:var(--acc);text-shadow:none}
+.bar{background:color-mix(in srgb,var(--paper) 90%,transparent);border-bottom:1px solid var(--line)}
+.bar a{color:var(--ink);text-decoration:none}
+.bar a:hover{color:var(--acc)}
+.bar .glos{color:var(--mute)!important}
+.bar .glos:hover{color:var(--acc)!important}
+.thm{font:12px var(--sans);letter-spacing:.04em;padding:4px 10px;border:1px solid var(--rule);border-radius:6px;background:none;color:var(--mute)}
+.thm:hover{color:var(--acc);border-color:var(--acc)}
+h1{color:var(--head);font-weight:700;letter-spacing:-.01em}
+h2{color:var(--head);font-size:21px;font-weight:650;border-top:1px solid var(--line)}
+h2::before{background:var(--acc);box-shadow:none;width:24px}
+h3{color:var(--head);font-weight:600}
+h4{color:var(--head)}
+strong,b{color:var(--head)}
+article>p:first-child{border-left:2px solid var(--acc);color:var(--ink)}
+blockquote{border-left:3px solid var(--rule);color:var(--mute)}
+th{color:var(--mute);border-bottom:1px solid var(--rule)}
+td{border-bottom:1px solid var(--line)}
+.pn a{color:var(--ink);text-decoration:none}
+.pn a:hover{color:var(--acc)}
+.pn span{font:12px/1.8 var(--sans);letter-spacing:.04em}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.box::before,.box::after{display:none}
+.tag{top:10px;left:18px;background:none;color:var(--mute);padding:0;font:500 12px/18px var(--sans);letter-spacing:.06em}
+.tag::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+figcaption{color:var(--mute)}
+.ixf .ixw{border-color:var(--line)}
+.ixg img{border:1px solid var(--line);border-radius:4px}
+::selection{background:rgba(255,115,105,.28)}
+</style>
+</head>
+<body>
+<nav class="bar"><div class="col in"><a href="../index.html#crowd">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="flora-system.html" aria-label="上一篇">←</a><a href="pop-steer.html" aria-label="下一篇">→</a></div></nav>
+<main class="col">
+<div class="top"><div class="lbl"><b>17</b>　群体（鱼群工程）　·　工程项目</div><h1>鱼群工程：胶囊防穿插与拥挤摆尾</h1></div>
+<article>
+<p>鱼群工程的个体表示与防穿插：每条鱼用胶囊代理，宽相按半径筛出候选，窄相求两根中轴的最近点得到穿透深度，再沿接触法线投影推开；尾段不参与硬约束，只测量拥挤度，并由平滑后的拥挤度驱动摆尾的幅度与频率。拥挤度给出两种可互换的度量，按镜头任选。</p>
+<h2 id="胶囊代理与碰撞">胶囊代理与碰撞</h2>
+<p>每条鱼对应一根胶囊：中轴是线段 ab，半径 r 取鱼身半宽，胶囊即到中轴距离不超过 r 的点集。两根胶囊的间隙等于两根中轴线段的最短距离减去两半径之和，碰撞检测因此归结为线段—线段最近点问题。</p>
+<figure class="svgf">
+<svg viewBox="0 0 720 470" role="img" aria-label="胶囊碰撞四步：胶囊代理、宽相、窄相最近点、投影推开" style="width:100%;height:auto">
+<line x1="360" y1="8" x2="360" y2="462" stroke="var(--line)"/><line x1="8" y1="235" x2="712" y2="235" stroke="var(--line)"/>
+<text x="20.0" y="26.0" font-size="13" fill="var(--head)" text-anchor="start" font-weight="600">① 每条鱼 → 一根胶囊</text>
+<g transform="translate(170.00 112.00) rotate(0)"><rect x="-82.00" y="-22.00" width="164.00" height="44.00" rx="22.00" fill="none" stroke="#4dab9a" stroke-width="1.5"/><line x1="-60.00" y1="0" x2="60.00" y2="0" stroke="#4dab9a" stroke-width="1"/></g>
+<circle cx="110" cy="112" r="3" fill="#4dab9a"/><circle cx="230" cy="112" r="3" fill="#4dab9a"/>
+<text x="110.0" y="152.0" font-size="12" fill="var(--mute)" text-anchor="middle">a</text>
+<text x="230.0" y="152.0" font-size="12" fill="var(--mute)" text-anchor="middle">b</text>
+<line x1="170" y1="112" x2="170" y2="90" stroke="var(--mute)" stroke-width="1"/>
+<text x="176.0" y="104.0" font-size="12" fill="var(--mute)" text-anchor="start">r</text>
+<text x="20.0" y="190.0" font-size="12" fill="var(--mute)" text-anchor="start">a、b：中轴线段两端</text>
+<text x="20.0" y="210.0" font-size="12" fill="var(--mute)" text-anchor="start">r：鱼身半宽；胶囊 = 到中轴距离 ≤ r 的点集</text>
+<text x="380.0" y="26.0" font-size="13" fill="var(--head)" text-anchor="start" font-weight="600">② 宽相：半径 R 内的鱼才进候选</text>
+<circle cx="480" cy="125" r="72" fill="none" stroke="var(--mute)" stroke-dasharray="4 4"/>
+<line x1="480" y1="125" x2="552" y2="125" stroke="var(--faint)" stroke-width="1"/>
+<text x="520.0" y="119.0" font-size="12" fill="var(--mute)" text-anchor="middle">R</text>
+<g transform="translate(480.00 125.00) rotate(0)"><rect x="-29.00" y="-9.00" width="58.00" height="18.00" rx="9.00" fill="none" stroke="#5aa3d6" stroke-width="1.5"/><line x1="-20.00" y1="0" x2="20.00" y2="0" stroke="#5aa3d6" stroke-width="1"/></g>
+<g transform="translate(458.00 85.00) rotate(0)"><rect x="-26.00" y="-8.00" width="52.00" height="16.00" rx="8.00" fill="none" stroke="#ff7369" stroke-width="1.5"/><line x1="-18.00" y1="0" x2="18.00" y2="0" stroke="#ff7369" stroke-width="1"/></g>
+<g transform="translate(510.00 163.00) rotate(0)"><rect x="-26.00" y="-8.00" width="52.00" height="16.00" rx="8.00" fill="none" stroke="#ff7369" stroke-width="1.5"/><line x1="-18.00" y1="0" x2="18.00" y2="0" stroke="#ff7369" stroke-width="1"/></g>
+<g transform="translate(592.00 62.00) rotate(0)"><rect x="-26.00" y="-8.00" width="52.00" height="16.00" rx="8.00" fill="none" stroke="var(--faint)" stroke-width="1.5"/><line x1="-18.00" y1="0" x2="18.00" y2="0" stroke="var(--faint)" stroke-width="1"/></g>
+<g transform="translate(582.00 196.00) rotate(0)"><rect x="-26.00" y="-8.00" width="52.00" height="16.00" rx="8.00" fill="none" stroke="var(--faint)" stroke-width="1.5"/><line x1="-18.00" y1="0" x2="18.00" y2="0" stroke="var(--faint)" stroke-width="1"/></g>
+<text x="630.0" y="108.0" font-size="12" fill="var(--mute)" text-anchor="start">蓝：当前鱼</text>
+<text x="630.0" y="128.0" font-size="12" fill="var(--mute)" text-anchor="start">珊瑚色：候选</text>
+<text x="630.0" y="148.0" font-size="12" fill="var(--mute)" text-anchor="start">灰：直接跳过</text>
+<text x="20.0" y="261.0" font-size="13" fill="var(--head)" text-anchor="start" font-weight="600">③ 窄相：两根中轴的最近点</text>
+<g transform="translate(115.00 345.00) rotate(0)"><rect x="-69.00" y="-14.00" width="138.00" height="28.00" rx="14.00" fill="none" stroke="#4dab9a" stroke-width="1.5"/><line x1="-55.00" y1="0" x2="55.00" y2="0" stroke="#4dab9a" stroke-width="1"/></g>
+<g transform="translate(188.00 337.00) rotate(60)"><rect x="-60.00" y="-14.00" width="120.00" height="28.00" rx="14.00" fill="none" stroke="#ff7369" stroke-width="1.5"/><line x1="-46.00" y1="0" x2="46.00" y2="0" stroke="#ff7369" stroke-width="1"/></g>
+<line x1="170.00" y1="345.00" x2="186.96" y2="335.21" stroke="var(--head)" stroke-width="1.6"/>
+<circle cx="170.00" cy="345.00" r="3" fill="#4dab9a"/><circle cx="186.96" cy="335.21" r="3" fill="#ff7369"/>
+<text x="164.0" y="375.0" font-size="12" fill="var(--mute)" text-anchor="middle">p</text>
+<text x="199.0" y="329.2" font-size="12" fill="var(--mute)" text-anchor="start">q</text>
+<text x="244.0" y="313.0" font-size="12" fill="var(--mute)" text-anchor="start">p、q：两根中轴的最近点</text>
+<text x="244.0" y="335.0" font-size="12" fill="var(--mute)" text-anchor="start">d = r₁ + r₂ − |pq|</text>
+<text x="244.0" y="357.0" font-size="12" fill="var(--mute)" text-anchor="start">n = (p − q) / |pq|</text>
+<text x="244.0" y="379.0" font-size="12" fill="var(--mute)" text-anchor="start">d > 0 才记为接触</text>
+<text x="380.0" y="261.0" font-size="13" fill="var(--head)" text-anchor="start" font-weight="600">④ 投影：沿 n 各推开 d/2</text>
+<g transform="translate(475.00 345.00) rotate(0)"><rect x="-69.00" y="-14.00" width="138.00" height="28.00" rx="14.00" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="3 3"/></g>
+<g transform="translate(548.00 337.00) rotate(60)"><rect x="-60.00" y="-14.00" width="120.00" height="28.00" rx="14.00" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="3 3"/></g>
+<g transform="translate(471.36 347.10) rotate(0)"><rect x="-69.00" y="-14.00" width="138.00" height="28.00" rx="14.00" fill="none" stroke="#4dab9a" stroke-width="1.5"/><line x1="-55.00" y1="0" x2="55.00" y2="0" stroke="#4dab9a" stroke-width="1"/></g>
+<g transform="translate(551.64 334.90) rotate(60)"><rect x="-60.00" y="-14.00" width="120.00" height="28.00" rx="14.00" fill="none" stroke="#ff7369" stroke-width="1.5"/><line x1="-46.00" y1="0" x2="46.00" y2="0" stroke="#ff7369" stroke-width="1"/></g>
+<text x="604.0" y="313.0" font-size="12" fill="var(--mute)" text-anchor="start">虚线：推开前</text>
+<text x="604.0" y="335.0" font-size="12" fill="var(--mute)" text-anchor="start">实线：推开后恰好相切</text>
+<text x="604.0" y="357.0" font-size="12" fill="var(--mute)" text-anchor="start">所有接触处理完算一轮</text>
+<text x="604.0" y="379.0" font-size="12" fill="var(--mute)" text-anchor="start">重复 N 轮</text>
+</svg>
+<figcaption>胶囊碰撞四步：胶囊代理、宽相筛选、窄相最近点、沿法线投影。</figcaption>
+</figure>
+<ol>
+<li><b>宽相</b>：以当前鱼中心为圆心、半径 R 取候选，圈外的鱼直接跳过。R 必须保守：两根胶囊只有在中心距离不超过 h₁ + h₂（h 为胶囊半长，中心到端点）时才可能接触，R 取 2·(h_max + r_max) 大于这一上界，保证不漏检。</li>
+<li><b>窄相</b>：对每个候选求两根中轴的最近点 p（当前鱼中轴上）与 q（邻鱼中轴上），穿透深度 d = r₁ + r₂ − |pq|，接触法线 n = (p − q) / |pq|；d &gt; 0 才记为接触。</li>
+<li><b>投影</b>：每个接触沿 n 各推开 d/2，当前鱼 +n·d/2，邻鱼 −n·d/2，推开后两根胶囊恰好相切。</li>
+</ol>
+<p>同一条鱼往往同时与多条鱼接触，推开量采用冻结旧态、归并修正式迭代：一轮里先用上一轮的位置收集全部接触，每条鱼收到的修正累加后除以接触数取平均，再统一写回；重复 N 轮（交互演示取 3 轮，写回时乘 0.8 的松弛系数）。投影结束后由位移重算速度 v = (x − x_prev) / dt，使速度与约束后的位置一致。</p>
+<h2 id="两段胶囊与拥挤摆尾">两段胶囊与拥挤摆尾</h2>
+<p>鱼身拆成两段胶囊：前段做上述硬约束；尾段绕铰点摆动，不参与推开，只用来测量拥挤度。尾段角度 θ = A·sin(phase)。</p>
+<figure class="svgf">
+<svg viewBox="0 0 720 300" role="img" aria-label="两段胶囊、宽松与拥挤时的摆尾、拥挤度平滑" style="width:100%;height:auto">
+<line x1="240" y1="8" x2="240" y2="292" stroke="var(--line)"/><line x1="480" y1="8" x2="480" y2="292" stroke="var(--line)"/>
+<text x="16.0" y="26.0" font-size="13" fill="var(--head)" text-anchor="start" font-weight="600">① 两段胶囊</text>
+<g transform="translate(92 110) rotate(-24)"><rect x="-64" y="-9" width="72" height="18" rx="9" fill="none" stroke="#d9a95b" stroke-width="1.2" stroke-dasharray="3 3"/></g>
+<g transform="translate(92 110) rotate(24)"><rect x="-64" y="-9" width="72" height="18" rx="9" fill="none" stroke="#d9a95b" stroke-width="1.2" stroke-dasharray="3 3"/></g>
+<g transform="translate(92 110) rotate(0)"><rect x="-64" y="-9" width="72" height="18" rx="9" fill="none" stroke="#d9a95b" stroke-width="1.2"/></g>
+<rect x="78" y="96" width="116" height="28" rx="14" fill="var(--paper)" stroke="#4dab9a" stroke-width="1.6"/>
+<circle cx="92" cy="110" r="3.2" fill="var(--head)"/>
+<text x="92.0" y="146.0" font-size="12" fill="var(--mute)" text-anchor="middle">铰点</text>
+<text x="16.0" y="190.0" font-size="12" fill="var(--mute)" text-anchor="start">青：前段，做硬约束</text>
+<text x="16.0" y="210.0" font-size="12" fill="var(--mute)" text-anchor="start">黄：尾段，只算拥挤度</text>
+<text x="16.0" y="240.0" font-size="12" fill="var(--ink)" text-anchor="start">尾段角度 θ = A·sin(phase)</text>
+<text x="256.0" y="26.0" font-size="13" fill="var(--head)" text-anchor="start" font-weight="600">② 宽松与拥挤</text>
+<g transform="translate(282.0 80.0) rotate(0)"><g transform="rotate(8)"><rect x="-21.5" y="-4.5" width="26.0" height="9.0" rx="4.5" fill="none" stroke="#d9a95b" stroke-width="1.2"/></g><rect x="-6.0" y="-6.0" width="38.0" height="12.0" rx="6.0" fill="var(--paper)" stroke="#4dab9a" stroke-width="1.4"/></g>
+<g transform="translate(300.0 128.0) rotate(0)"><g transform="rotate(-8)"><rect x="-21.5" y="-4.5" width="26.0" height="9.0" rx="4.5" fill="none" stroke="#d9a95b" stroke-width="1.2"/></g><rect x="-6.0" y="-6.0" width="38.0" height="12.0" rx="6.0" fill="var(--paper)" stroke="#4dab9a" stroke-width="1.4"/></g>
+<g transform="translate(276.0 176.0) rotate(0)"><g transform="rotate(6)"><rect x="-21.5" y="-4.5" width="26.0" height="9.0" rx="4.5" fill="none" stroke="#d9a95b" stroke-width="1.2"/></g><rect x="-6.0" y="-6.0" width="38.0" height="12.0" rx="6.0" fill="var(--paper)" stroke="#4dab9a" stroke-width="1.4"/></g>
+<g transform="translate(380.0 90.0) rotate(0)"><g transform="rotate(-30)"><rect x="-21.5" y="-4.5" width="26.0" height="9.0" rx="4.5" fill="none" stroke="#d9a95b" stroke-width="1.2"/></g><rect x="-6.0" y="-6.0" width="38.0" height="12.0" rx="6.0" fill="var(--paper)" stroke="#4dab9a" stroke-width="1.4"/></g>
+<g transform="translate(400.0 109.0) rotate(0)"><g transform="rotate(28)"><rect x="-21.5" y="-4.5" width="26.0" height="9.0" rx="4.5" fill="none" stroke="#d9a95b" stroke-width="1.2"/></g><rect x="-6.0" y="-6.0" width="38.0" height="12.0" rx="6.0" fill="var(--paper)" stroke="#4dab9a" stroke-width="1.4"/></g>
+<g transform="translate(384.0 128.0) rotate(0)"><g transform="rotate(-26)"><rect x="-21.5" y="-4.5" width="26.0" height="9.0" rx="4.5" fill="none" stroke="#d9a95b" stroke-width="1.2"/></g><rect x="-6.0" y="-6.0" width="38.0" height="12.0" rx="6.0" fill="var(--paper)" stroke="#4dab9a" stroke-width="1.4"/></g>
+<g transform="translate(404.0 147.0) rotate(0)"><g transform="rotate(30)"><rect x="-21.5" y="-4.5" width="26.0" height="9.0" rx="4.5" fill="none" stroke="#d9a95b" stroke-width="1.2"/></g><rect x="-6.0" y="-6.0" width="38.0" height="12.0" rx="6.0" fill="var(--paper)" stroke="#4dab9a" stroke-width="1.4"/></g>
+<circle cx="392" cy="100" r="2.8" fill="#ff7369"/><circle cx="396" cy="138" r="2.8" fill="#ff7369"/>
+<line x1="440" y1="152" x2="454" y2="168" stroke="#ff7369" stroke-width="1.5"/><path d="M447,168 L454,168 L453,161" fill="none" stroke="#ff7369" stroke-width="1.5"/>
+<text x="256.0" y="228.0" font-size="12" fill="var(--mute)" text-anchor="start">s ≈ 0：小幅慢摆</text>
+<text x="370.0" y="228.0" font-size="12" fill="var(--mute)" text-anchor="start">s 增大：摆大、摆快</text>
+<text x="370.0" y="248.0" font-size="12" fill="var(--mute)" text-anchor="start">沿 n 向外挤出</text>
+<text x="370.0" y="268.0" font-size="12" fill="var(--mute)" text-anchor="start">红点：接触</text>
+<text x="496.0" y="26.0" font-size="13" fill="var(--head)" text-anchor="start" font-weight="600">③ 拥挤度先平滑</text>
+<line x1="510" y1="170" x2="700" y2="170" stroke="var(--faint)"/><line x1="510" y1="60" x2="510" y2="170" stroke="var(--faint)"/>
+<polyline points="510.0,168.0 521.9,168.0 533.8,166.0 545.6,118.0 557.5,153.0 569.4,96.0 581.2,138.0 593.1,88.0 605.0,148.0 616.9,108.0 628.8,133.0 640.6,103.0 652.5,158.0 664.4,163.0 676.2,168.0 688.1,168.0 700.0,168.0" fill="none" stroke="var(--faint)" stroke-width="1"/>
+<polyline points="510.0,168.0 521.9,168.0 533.8,167.3 545.6,150.0 557.5,151.1 569.4,131.8 581.2,134.0 593.1,117.9 605.0,128.4 616.9,121.3 628.8,125.4 640.6,117.5 652.5,131.7 664.4,142.7 676.2,151.5 688.1,157.3 700.0,161.0" fill="none" stroke="#4dab9a" stroke-width="2"/>
+<text x="700.0" y="188.0" font-size="12" fill="var(--mute)" text-anchor="end">时间</text>
+<text x="610.0" y="62.0" font-size="12" fill="var(--mute)" text-anchor="start">灰：原始 s</text>
+<text x="610.0" y="80.0" font-size="12" fill="var(--mute)" text-anchor="start">青：平滑 s̄</text>
+<text x="496.0" y="212.0" font-size="12" fill="var(--ink)" text-anchor="start">s̄ = mix(s̄, s, 0.1)</text>
+<text x="496.0" y="232.0" font-size="12" fill="var(--ink)" text-anchor="start">A = A0 + k1·s̄，f = f0 + k2·s̄</text>
+<text x="496.0" y="252.0" font-size="12" fill="var(--ink)" text-anchor="start">phase += 2π·f·dt</text>
+</svg>
+<figcaption>前段硬约束、尾段只测拥挤度；宽松时小幅慢摆，拥挤时摆幅与频率升高并向外挤出；原始拥挤度先平滑再驱动摆尾。</figcaption>
+</figure>
+<p>拥挤度 s 逐帧跳动，直接驱动摆尾会抖，先做指数平滑 s̄ = mix(s̄, s, 0.1)，再线性映射到摆幅与频率：</p>
+<pre><code>s̄      = mix(s̄, s, 0.1)
+A      = A0 + k1·s̄
+f      = f0 + k2·s̄
+phase += 2π·f·dt
+θ      = A·sin(phase)</code></pre>
+<p>相位用逐帧累加，而不是 phase = 2π·f·t：后者在 f 随拥挤度变化的那一帧会让相位整体跳变，尾巴瞬间换到另一个角度；累加只改变相位的增长速度，θ 保持连续。拥挤度同时给出一个沿远离最近邻方向的加速度，并抬高速度上限，拥挤的个体因此向外挤出。</p>
+<h2 id="拥挤度的两种度量">拥挤度的两种度量</h2>
+<p>两种度量都输出一个非负标量，接到同一套平滑与摆尾映射上，按情况任选。</p>
+<ol>
+<li><b>方案一，最近邻距离</b>：s = clamp((1.25 − d_nn / L) / 0.8, 0, 1)，d_nn 为到最近邻中心的距离，L 为鱼身长度。只需一次最近邻查询，不依赖碰撞结果，输出已归一到 0 至 1；邻居尚未接触、只是靠近时拥挤度就开始上升。交互演示用的是这一种，平滑系数 0.08，摆幅 A = 0.12 + 0.65·s̄，频率 f = 1.6 + 5·s̄。</li>
+<li><b>方案二，尾段穿透量求和</b>：s = Σ max(d, 0)，对尾段胶囊与各邻居的穿透深度求和。直接复用窄相算出的 d，只有真实接触才产生拥挤度，穿插越深、接触越多数值越大；输出不归一，k1、k2 需按鱼身尺度设定。</li>
+</ol>
+<h2 id="交互演示">交互演示</h2>
+<p><a href="ix/fish-capsule-neighbor.html">打开交互演示：胶囊约束、宽相半径与最近两条邻居 →</a><br>
+二维 44 条鱼。点选一条鱼显示宽相半径 R（虚线圈）、候选邻居（珊瑚色）、最近两条邻居（紫线）与穿插点（红点）；尾段颜色随拥挤度由灰变黄。可切换胶囊约束开关，对比穿插对数与最大穿透。</p>
+</article>
+<nav class="pn"><a href="flora-system.html"><span>← 16</span>Flora_system：组件链与生长循环</a><a class="n" href="pop-steer.html"><span>18 →</span>POP Steer</a></nav>
+</main>
+
+</body>
+</html>

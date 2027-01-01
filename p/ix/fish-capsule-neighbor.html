@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鱼群胶囊约束与邻居 · FX Craft Memories</title>
+<style>
+:root{
+  --bg:#191919; --panel:#202020; --line:rgba(255,255,255,.09); --fg:#d4d4d2; --muted:#9b9a97;
+  --acc:#5aa3d6;
+  --sans:ui-sans-serif,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+.back{font-size:14px;color:var(--acc);text-decoration:none}
+.back:hover{text-decoration:underline}
+h1{font-size:clamp(20px,3.2vw,26px);font-weight:700;margin:0;letter-spacing:.01em}
+.sub{color:var(--muted);margin:4px 0 0;font-size:14px;max-width:78ch}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.ctl{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+.ctl label{font-size:13px;color:var(--muted);white-space:nowrap}
+.ctl b{font-family:var(--mono);font-weight:600;min-width:2.2em;text-align:right}
+input[type=range]{flex:1;accent-color:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:12.5px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+canvas{display:block;width:100%;height:420px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+#st{font-family:var(--mono);font-size:13px;color:var(--fg)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{width:14px;height:6px;border-radius:3px;display:inline-block}
+.note{font-size:13.5px;color:var(--muted);max-width:80ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../fish-school.html">← 鱼群工程：胶囊防穿插与拥挤摆尾</a>
+<div>
+<h1>鱼群胶囊约束与邻居</h1>
+<p class="sub">二维演示：每条鱼由前段胶囊和尾段组成，前段做胶囊约束防穿插，尾段摆动随拥挤度变化。点任意一条鱼查看它的宽相半径、候选邻居和最近两条邻居。</p>
+</div>
+<div class="controls">
+<div class="ctl"><label for="att">聚集力</label><input type="range" id="att" min="0" max="100" step="1" value="45"><b id="attv">45</b></div>
+<div class="btns">
+<button id="bcon" type="button">胶囊约束：开</button>
+<button id="bnb" type="button">邻居显示：开</button>
+<button id="bp" type="button">暂停</button>
+<button id="brs" type="button">重置</button>
+</div>
+</div>
+<canvas id="cv" aria-label="鱼群二维模拟画布"></canvas>
+<div id="st">&nbsp;</div>
+<div class="legend">
+<span><i class="sw" style="border:1px dashed #9b9a97;height:10px;width:10px;border-radius:50%"></i>虚线圈：宽相半径 R</span>
+<span><i class="sw" style="background:#ff7369"></i>候选邻居</span>
+<span><i class="sw" style="background:#b4a7ff"></i>最近两条邻居</span>
+<span><i class="sw" style="background:#e5484d;width:8px;height:8px;border-radius:50%"></i>穿插点</span>
+<span><i class="sw" style="background:#5aa3d6"></i>选中的鱼</span>
+<span><i class="sw" style="background:linear-gradient(90deg,#78776f,#d9a95b)"></i>尾段颜色：拥挤度 0 → 1</span>
+</div>
+<p class="note">宽相半径取 R = 2·(h_max + r_max)，h 为胶囊半长（中心到端点），保证不漏检。窄相对两根中轴求线段—线段最近点，穿透深度 d = r₁ + r₂ − |pq|。推开采用冻结旧态、归并修正式迭代：每轮先用当前位置收集全部接触，每条鱼的修正量按接触数取平均、乘 0.8 后统一写回，共 3 轮；投影后由位移重算速度。拥挤度用最近邻距离：s_raw = clamp((1.25 − d_nn / L) / 0.8, 0, 1)，L 为鱼身长度，再以 0.08 的系数平滑；拥挤度抬高摆尾幅度 A = 0.12 + 0.65·s̄ 与频率 f = 1.6 + 5·s̄，并给出沿远离最近邻方向的加速度。关掉胶囊约束可以对比穿插对数与最大穿透。</p>
+</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=380,H=420;
+function rs(){const d=window.devicePixelRatio||1;W=cv.clientWidth||380;H=cv.clientHeight||420;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+rs();window.addEventListener('resize',rs);
+const N=44;let F=[];
+function spawn(){const a=Math.random()*6.28,r=40+Math.random()*110,ps=0.75+Math.random()*0.55;
+return {x:W/2+Math.cos(a)*r,y:H/2+Math.sin(a)*r,vx:Math.cos(a+1.6)*40,vy:Math.sin(a+1.6)*40,ang:a+1.6,ps,h:9*ps,r:3.2*ps,ph:Math.random()*6.28,cr:0,ax:0,ay:0,bx:0,by:0,px:0,py:0}}
+function reset(){F=[];for(let i=0;i<N;i++)F.push(spawn());F.forEach(ends)}
+let con=true,nb=true,run=true,sel=0,fc=0;
+const att=document.getElementById('att');
+att.oninput=()=>document.getElementById('attv').textContent=att.value;
+document.getElementById('bcon').onclick=e=>{con=!con;e.target.textContent='胶囊约束：'+(con?'开':'关')};
+document.getElementById('bnb').onclick=e=>{nb=!nb;e.target.textContent='邻居显示：'+(nb?'开':'关')};
+document.getElementById('bp').onclick=e=>{run=!run;e.target.textContent=run?'暂停':'继续'};
+document.getElementById('brs').onclick=()=>reset();
+cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=1e9;F.forEach((f,i)=>{const d=(f.x-mx)**2+(f.y-my)**2;if(d<best){best=d;sel=i}})});
+const RMAX=2*(9*1.3+3.2*1.3);
+function ends(f){const c=Math.cos(f.ang),s=Math.sin(f.ang),k=f.h-f.r;f.ax=f.x-c*k;f.ay=f.y-s*k;f.bx=f.x+c*k;f.by=f.y+s*k}
+function cl(v,a,b){return v<a?a:v>b?b:v}
+// 线段 p1q1 与 p2q2 的最近点
+function segseg(p1x,p1y,q1x,q1y,p2x,p2y,q2x,q2y){
+const d1x=q1x-p1x,d1y=q1y-p1y,d2x=q2x-p2x,d2y=q2y-p2y,rx=p1x-p2x,ry=p1y-p2y;
+const a=d1x*d1x+d1y*d1y,e=d2x*d2x+d2y*d2y,f=d2x*rx+d2y*ry,c=d1x*rx+d1y*ry,b=d1x*d2x+d1y*d2y,dn=a*e-b*b;
+let s=dn>1e-9?cl((b*f-c*e)/dn,0,1):0,t=(b*s+f)/e;
+if(t<0){t=0;s=cl(-c/a,0,1)}else if(t>1){t=1;s=cl((b-c)/a,0,1)}
+return [p1x+d1x*s,p1y+d1y*s,p2x+d2x*t,p2y+d2y*t]}
+// 宽相 + 窄相：返回 [i, j, d, nx, ny, 接触点 x, y]
+function contacts(){const out=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const A=F[i],B=F[j];if((A.x-B.x)**2+(A.y-B.y)**2>RMAX*RMAX)continue;
+const q=segseg(A.ax,A.ay,A.bx,A.by,B.ax,B.ay,B.bx,B.by),dx=q[0]-q[2],dy=q[1]-q[3],dist=Math.hypot(dx,dy)||1e-6,d=A.r+B.r-dist;
+if(d>0)out.push([i,j,d,dx/dist,dy/dist,(q[0]+q[2])/2,(q[1]+q[3])/2])}return out}
+function step(dt){
+const k=att.value/100*60,cx=W/2,cy=H/2;
+F.forEach((f,i)=>{let ax=0,ay=0,dx=cx-f.x,dy=cy-f.y,dl=Math.hypot(dx,dy)||1;
+ax+=dx/dl*k*(0.4+dl/120);ay+=dy/dl*k*(0.4+dl/120);
+let nn=1e9,nx=0,ny=0,avx=0,avy=0,cnt=0;
+F.forEach((g,j)=>{if(i===j)return;const ex=f.x-g.x,ey=f.y-g.y,d=Math.hypot(ex,ey);
+if(d<nn){nn=d;nx=ex/(d||1);ny=ey/(d||1)}
+if(d<14){ax+=ex/(d||1)*40*(1-d/14);ay+=ey/(d||1)*40*(1-d/14)}
+if(d<34){avx+=g.vx;avy+=g.vy;cnt++}});
+if(cnt){ax+=(avx/cnt-f.vx)*0.8;ay+=(avy/cnt-f.vy)*0.8}
+ax+=(Math.random()-0.5)*60;ay+=(Math.random()-0.5)*60;
+// 拥挤度：最近邻距离
+const L=2*f.h,raw=cl((1.25-nn/L)/0.8,0,1);f.cr+=(raw-f.cr)*0.08;
+ax+=nx*f.cr*90;ay+=ny*f.cr*90;
+f.vx+=ax*dt;f.vy+=ay*dt;let sp=Math.hypot(f.vx,f.vy),mx=55+f.cr*40;
+if(sp>mx){f.vx*=mx/sp;f.vy*=mx/sp}if(sp<22){f.vx*=22/(sp||1);f.vy*=22/(sp||1)}
+f.px=f.x;f.py=f.y;f.x+=f.vx*dt;f.y+=f.vy*dt;
+let ta=Math.atan2(f.vy,f.vx),da=Math.atan2(Math.sin(ta-f.ang),Math.cos(ta-f.ang)),mt=4*dt;f.ang+=cl(da,-mt,mt);
+const fr=1.6+5*f.cr;f.ph=(f.ph+6.283*fr*dt)%62.83;ends(f)});
+// 胶囊约束：冻结旧态、归并修正式迭代，3 轮
+if(con){for(let it=0;it<3;it++){const acc=F.map(()=>[0,0,0]);
+contacts().forEach(c=>{const[i,j,d,nx,ny]=c;acc[i][0]+=0.5*d*nx;acc[i][1]+=0.5*d*ny;acc[i][2]++;acc[j][0]-=0.5*d*nx;acc[j][1]-=0.5*d*ny;acc[j][2]++});
+F.forEach((f,i)=>{if(acc[i][2]){f.x+=0.8*acc[i][0]/acc[i][2];f.y+=0.8*acc[i][1]/acc[i][2];ends(f)}})}
+F.forEach(f=>{f.vx=(f.x-f.px)/dt;f.vy=(f.y-f.py)/dt})}
+F.forEach((f,i)=>{if(!isFinite(f.x)||!isFinite(f.y)||!isFinite(f.vx)||!isFinite(f.vy)||!isFinite(f.ang)){F[i]=spawn();ends(F[i])}})}
+function lerpc(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'}
+function draw(cs){ctx.clearRect(0,0,W,H);
+if(sel>=F.length)sel=0;const S=F[sel];
+let cand=[],near=[];
+if(nb){const ds=F.map((g,j)=>[j,Math.hypot(g.x-S.x,g.y-S.y)]).filter(a=>a[0]!==sel).sort((a,b)=>a[1]-b[1]);
+cand=ds.filter(a=>a[1]<RMAX).map(a=>a[0]);near=ds.slice(0,2).map(a=>a[0]);
+ctx.setLineDash([4,4]);ctx.strokeStyle='#9b9a97';ctx.lineWidth=1;ctx.beginPath();ctx.arc(S.x,S.y,RMAX,0,6.283);ctx.stroke();ctx.setLineDash([])}
+F.forEach((f,i)=>{const A=0.12+0.65*f.cr,th=A*Math.sin(f.ph),ta=f.ang+Math.PI+th,tl=f.h*0.9;
+ctx.lineCap='round';ctx.strokeStyle=lerpc([120,119,114],[217,169,91],f.cr);ctx.lineWidth=f.r*1.3;
+ctx.beginPath();ctx.moveTo(f.ax,f.ay);ctx.lineTo(f.ax+Math.cos(ta)*tl,f.ay+Math.sin(ta)*tl);ctx.stroke();
+if(nb&&cand.includes(i)){ctx.strokeStyle='#ff7369';ctx.lineWidth=f.r*2+3;ctx.beginPath();ctx.moveTo(f.ax,f.ay);ctx.lineTo(f.bx,f.by);ctx.stroke()}
+ctx.strokeStyle=(nb&&i===sel)?'#5aa3d6':'#4dab9a';ctx.lineWidth=f.r*2;ctx.beginPath();ctx.moveTo(f.ax,f.ay);ctx.lineTo(f.bx,f.by);ctx.stroke()});
+if(nb){ctx.strokeStyle='#b4a7ff';ctx.lineWidth=1.5;near.forEach(j=>{ctx.beginPath();ctx.moveTo(S.x,S.y);ctx.lineTo(F[j].x,F[j].y);ctx.stroke()})}
+let md=0;cs.forEach(c=>{if(c[2]>md)md=c[2];if(c[2]>0.4){ctx.fillStyle='#e5484d';ctx.beginPath();ctx.arc(c[5],c[6],3,0,6.283);ctx.fill()}});
+if(fc%8===0){document.getElementById('st').textContent='穿插对数 '+cs.filter(c=>c[2]>0.4).length+' · 最大穿透 '+md.toFixed(1)+' px · 选中鱼拥挤度 '+S.cr.toFixed(2)+' · 候选 '+cand.length+' 条'}}
+let last=performance.now();
+function loop(t){let dt=(t-last)/1000;last=t;fc++;
+try{if(run&&dt>0.002){dt=Math.min(dt,0.033);step(dt/2);step(dt/2)}F.forEach(ends);draw(contacts())}catch(err){reset()}
+requestAnimationFrame(loop)}
+document.addEventListener('visibilitychange',()=>{last=performance.now()});
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

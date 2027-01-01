@@ -119,7 +119,7 @@ figcaption{color:var(--mute)}
 <body>
 <nav class="bar"><div class="col in"><a href="../index.html#constraint">FX Craft Memories</a><a class="glos" href="https://medicine7999.github.io/Discrete-Atlas/">Discrete Atlas</a><span class="sp"></span><a href="interior.html" aria-label="上一篇">←</a><a href="bullet-collision.html" aria-label="下一篇">→</a></div></nav>
 <main class="col">
-<div class="top"><div class="lbl"><b>41</b>　约束与破碎技巧　·　技巧</div><h1>SOP 版 RBD Bullet Solver：每步改约束的入口与断裂时机</h1></div>
+<div class="top"><div class="lbl"><b>43</b>　约束与破碎技巧　·　技巧</div><h1>SOP 版 RBD Bullet Solver：每步改约束的入口与断裂时机</h1></div>
 <article>
 <h2 id="内部结构">内部结构</h2>
 <p><code>RBD Bullet Solver SOP</code> 内部的 dopnet 仍然用 <code>Constraint Network DOP</code> 导入约束，只是默认走 attachment 分支：<code>Constraint Network</code> 内部的 <code>switch_type</code> 选对象那一条，约束几何以 <code>Data Name</code> <code>ConstraintGeometry</code> 直接挂在 <code>RBD Packed Object</code> 下面，而不是挂在 <code>Constraint Network Relationship</code> 上。每步修改约束的逻辑由两个内置 <code>SOP Solver</code> 完成，二者的目标都是这个 RBD 对象，<code>Data Name</code> 都填 <code>ConstraintGeometry</code>：</p>
@@ -191,7 +191,7 @@ figcaption{color:var(--mute)}
 <p>在 SOP 版 dopnet 里找到 constraintnetwork 节点，看 <code>switch_type</code> 当前分支；模拟到某帧后在 <code>Geometry Spreadsheet</code> 里展开 RBD 对象，确认下面有 ConstraintGeometry 这份 subdata。</p>
 
 </article>
-<nav class="pn"><a href="interior.html"><span>← 40</span>interior 内部</a><a class="n" href="bullet-collision.html"><span>42 →</span>Bullet 碰撞精度：凸分解、手做代理与 padding</a></nav>
+<nav class="pn"><a href="interior.html"><span>← 42</span>interior 内部</a><a class="n" href="bullet-collision.html"><span>44 →</span>Bullet 碰撞精度：凸分解、手做代理与 padding</a></nav>
 </main>
 
 </body>
